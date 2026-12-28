@@ -444,7 +444,7 @@ async function resgatarConvitePatrao(codigo){const s=nuvemSessao();if(!s||!s.tok
    await nuvemPuxar();aplicarPapelNaTela();aviso("Você entrou como encarregado da empresa 👷");return true;}
  }catch(e){aviso("Convite do encarregado: "+e.message,true);}
  return false;}
-function codigoConviteURL(){const q=new URLSearchParams(location.search);return q.get("conviteEncarregado")||q.get("convitePatrao");}
+function codigoConviteURL(){const q=new URLSearchParams(location.search);return q.get("conviteEncarregado")||q.get("enc")||q.get("convitePatrao");}
 function nuvemStatus(t){try{localStorage.setItem("mp_sync_vnext",t);}catch(e){}
  const el=document.getElementById("syncStatus");if(el)el.textContent=t;}
 /* ===== Sincronização v2 (v128) =====
