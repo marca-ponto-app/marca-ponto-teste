@@ -385,9 +385,10 @@ function papelVinculo(){const e=empresaLigada(),ses=nuvemSessao();
  if(e&&e.papel==="encarregado"&&(!ses||e.dono!==ses.uid))return "encarregado";
  if(ses&&ses.uid&&(!e||!e.dono||e.dono===ses.uid))return "patrao";
  return null;}
-function papelTravado(){return papelVinculo()!==null;}
+function conviteErro(){try{return sessionStorage.getItem("mp_convite_erro_vnext")||"";}catch(e){return "";}}
+function papelTravado(){return !!conviteErro()||papelVinculo()!==null;}
 function aplicarPapelVinculo(){const pv=papelVinculo();if(pv)DB.papel=pv;return pv;}
-function ehPatrao(){const pv=papelVinculo();return pv?pv==="patrao":DB.papel==="patrao";}
+function ehPatrao(){if(conviteErro())return false;const pv=papelVinculo();return pv?pv==="patrao":DB.papel==="patrao";}
 function exigirPatrao(acao){if(ehPatrao())return true;aviso("Só o patrão pode "+acao+". O encarregado não tem esse acesso.",true);return false;}
 function autorAtual(){const ses=nuvemSessao();return{autorId:(ses&&ses.uid)||DB.donoEmail||"local",autorPapel:ehPatrao()?"patrao":"encarregado",autorNome:ehPatrao()?(DB.empresa.responsavel||"Patrão"):(DB.empresa.encarregado||"Encarregado"),atualizadoEm:new Date().toISOString()};}
 function carimbar(obj){return Object.assign(obj||{},autorAtual());}
@@ -418,7 +419,7 @@ function aplicarPapelNaTela(){aplicarPapelVinculo();const pat=ehPatrao();
  const sel=document.getElementById("papelUsuario"),rot=document.getElementById("papelRotulo");
  if(sel){sel.value=pat?"patrao":"encarregado";const travado=papelTravado();
   sel.disabled=travado;sel.style.display=travado?"none":"";}
- if(rot)rot.textContent=papelTravado()?(pat?"Você é: Patrão / dono 🔒":"Você é: Encarregado 🔒"):"Você é";}
+ if(rot)rot.textContent=conviteErro()?"⚠️ Convite não aplicado":papelTravado()?(pat?"Você é: Patrão / dono 🔒":"Você é: Encarregado 🔒"):"Você é";}
 
 async function gerarConvitePatrao(){return aviso("Não existe link de patrão. O patrão cria a conta dele e convida o encarregado.",true);}
 function copiarLinkPatrao(){aviso("Não existe link de patrão.",true);}
@@ -439,10 +440,11 @@ async function resgatarConvitePatrao(codigo){const s=nuvemSessao();if(!s||!s.tok
   const linhas=await r.json();const v=Array.isArray(linhas)?linhas[0]:linhas;if(v&&v.ok===false)throw new Error(v.motivo||"convite inválido");
   const donoConvite=v&&(v.empresa||v.dono);
   if(donoConvite){if(v.papel&&v.papel!=="encarregado")throw new Error("convite de patrão não existe mais; peça o link de encarregado ao patrão");
-   localStorage.setItem("mp_empresa_vnext",JSON.stringify({dono:donoConvite,papel:"encarregado"}));
+   try{sessionStorage.removeItem("mp_convite_erro_vnext");}catch(e){}localStorage.setItem("mp_empresa_vnext",JSON.stringify({dono:donoConvite,papel:"encarregado"}));
    DB=vazio();DB.donoEmail=s.email;DB.papel="encarregado";localStorage.setItem(CHAVE,JSON.stringify(DB));
    await nuvemPuxar();aplicarPapelNaTela();aviso("Você entrou como encarregado da empresa 👷");return true;}
- }catch(e){aviso("Convite do encarregado: "+e.message,true);}
+  throw new Error("resposta sem vínculo de encarregado");
+ }catch(e){try{sessionStorage.setItem("mp_convite_erro_vnext",e.message);}catch(_){}aplicarPapelNaTela();aviso("Convite não aplicado: "+e.message+". Você NÃO entrou como patrão; peça um link novo ao patrão.",true);}
  return false;}
 function codigoConviteURL(){const q=new URLSearchParams(location.search);return q.get("conviteEncarregado")||q.get("enc")||q.get("convitePatrao");}
 function nuvemStatus(t){try{localStorage.setItem("mp_sync_vnext",t);}catch(e){}
@@ -717,7 +719,7 @@ function fechamento(c,ini){const fim=addDias(ini,6);const diarias=diariasEntre(c
 /* ===== Navegação / papel ===== */
 let semanaAtual=segundaDe(hojeISO()),fichaAtual=null,periodoResumo="semana";
 function mudarPeriodoResumo(p){periodoResumo=p;DB.empresa.periodoIni="";DB.empresa.periodoFim="";salvar("periodo_resumo");renderSemana();}
-function perguntarPagamentoTurma(){if(DB.empresa.pagamentoTurma)return;
+function perguntarPagamentoTurma(){if(conviteErro()||!ehPatrao()||DB.empresa.pagamentoTurma)return;
  abrirModal(`<h3 style="color:var(--azul);margin-top:0">💵 Como vai ser o pagamento da turma?</h3>
  <p class="muted">Escolha como o patrão paga. O fechamento e o resumo já abrem nesse período. Dá pra trocar depois na aba Empresa.</p>
  <button class="ouro" style="width:100%;margin-bottom:8px" onclick="definirPagamentoTurma('semana')">Por semana</button>
