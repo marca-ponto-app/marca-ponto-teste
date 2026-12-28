@@ -1865,7 +1865,7 @@ async function excluirConta(){
  if(s&&s.token){try{const r=await nuvemFetch(NUVEM_URL+"/rest/v1/rpc/mp_excluir_empresa",
    {method:"POST",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({p_empresa:s.uid,p_confirmacao:"EXCLUIR"})});
-   if(!r.ok){const d=await r.json().catch(()=>({}));return aviso("Não excluí: "+(d.message||"erro "+r.status),true);}}
+   if(!r.ok){const d=await r.json().catch(()=>({}));return aviso(/mp_excluir_empresa|schema cache|Could not find/i.test(d.message||"")?"Exclusão indisponível neste teste até a migração aprovada.":"Não excluí: "+(d.message||"erro "+r.status),true);}}
   catch(e){return aviso("Não excluí: sem resposta do servidor.",true);}}
  localStorage.removeItem("mp_nuvem_vnext");guardarConta(null);
  DB=vazio();localStorage.setItem(CHAVE,JSON.stringify(DB));
