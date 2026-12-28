@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Marca Ponto — Controle de diárias simples</title>
+<meta name="description" content="Controle de diárias da turma: presença, falta, atraso, vale, recibo assinado e resumo da obra. Funciona sem internet.">
+<meta name="theme-color" content="#062a5e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>/* Guarda o convite de instalação do navegador (PWA), se ele oferecer. */
+window.__instalarPWA=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__instalarPWA=e;});
+window.addEventListener("appinstalled",()=>{window.__instalarPWA=null;});</script>
+<style>
+:root{--azul:#062a5e;--azul2:#0b3d82;--dourado:#d9a521;--dourado2:#f3c94b;--fundo:#f4f6fa;--card:#fff;--texto:#16233a;--muted:#64748f;--linha:#dfe6f0;--verde:#1d9d55;--vermelho:#d23b3b;--laranja:#e07b12;--raio:16px}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--fundo);color:var(--texto);padding-bottom:86px}
+header{background:linear-gradient(135deg,var(--azul),var(--azul2));color:#fff;padding:14px 16px;position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(6,42,94,.35)}
+header .topo{display:flex;align-items:center;gap:12px;max-width:1200px;margin:0 auto}
+header img{width:48px;height:48px;border-radius:12px}
+header h1{font-size:22px;margin:0}header h1 b{color:var(--dourado2)}
+header .slogan{font-size:12.5px;opacity:.85}
+header .papel{margin-left:auto;text-align:right;font-size:12px}
+header .papel select{margin-top:3px}
+main{max-width:1200px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--linha);border-radius:var(--raio);padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(16,35,58,.06)}
+.card h2,.card h3{margin:0 0 10px;color:var(--azul)}
+.muted{color:var(--muted);font-size:13.5px}
+button{background:var(--azul);color:#fff;border:0;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:600;cursor:pointer}
+button:active{transform:scale(.98)}
+button.ouro{background:linear-gradient(135deg,var(--dourado),var(--dourado2));color:#3a2a00}
+button.verde{background:#1faa59}
+button.claro{background:#e9eef7;color:var(--azul)}
+button.perigo{background:#fbeaea;color:var(--vermelho)}
+button.pequeno{padding:8px 12px;font-size:13.5px;border-radius:10px}
+input,select,textarea{width:100%;padding:11px;border:1.5px solid var(--linha);border-radius:12px;font-size:15px;background:#fff;color:var(--texto);margin:3px 0 10px}
+label{font-size:13px;font-weight:600;color:var(--azul)}
+.linha{display:flex;gap:10px;flex-wrap:wrap}.linha>*{flex:1;min-width:130px}
+nav.abas{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--linha);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+nav.abas button{flex:1;background:none;color:var(--muted);border-radius:0;padding:10px 2px;font-size:12px;font-weight:600}
+nav.abas button.ativa{color:var(--azul);box-shadow:inset 0 3px 0 var(--dourado)}
+nav.abas .ico{display:block;font-size:20px}
+.tela{display:none}.tela.ativa{display:block}
+.pessoa{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--linha);border-radius:14px;margin-bottom:10px;background:#fff;cursor:pointer}
+.pessoa img,.avatar{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--dourado);background:#e9eef7;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--azul);font-size:19px;flex:none}
+.pessoa .nome{font-weight:700}.pessoa .sub{font-size:12.5px;color:var(--muted)}
+.selo{margin-left:auto;text-align:right;font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;background:#e9eef7;color:var(--azul);white-space:nowrap}
+.selo.ok{background:#e2f5e9;color:var(--verde)}.selo.meio{background:#fdf3d7;color:#9a7200}.selo.falta{background:#fbeaea;color:var(--vermelho)}.selo.atraso{background:#fdeeda;color:var(--laranja)}.selo.folga{background:#eceff3;color:#5a6b7a}.selo.parada{background:#e3ecfa;color:var(--azul2)}
+.dia{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--linha);border-radius:12px;margin-bottom:8px;cursor:pointer;background:#fff}
+.dia .data{width:52px;text-align:center;background:var(--azul);color:#fff;border-radius:10px;padding:6px 0;font-weight:800;font-size:13px;flex:none}
+.dia .data small{display:block;font-weight:600;font-size:10.5px;opacity:.85}
+.resumo{background:linear-gradient(135deg,var(--azul),var(--azul2));color:#fff;border-radius:var(--raio);padding:16px;margin-bottom:14px}
+.resumo .nums{display:flex;gap:12px;flex-wrap:wrap}.resumo .num{flex:1;min-width:100px}
+.resumo .num b{display:block;font-size:23px;color:var(--dourado2)}
+.resumo .num span{font-size:12px;opacity:.85}
+.modal{position:fixed;inset:0;background:rgba(6,25,52,.55);display:none;z-index:50;align-items:flex-end;justify-content:center}
+.modal.aberto{display:flex}
+.modal .folha{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px}
+.tipos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.tipos button{background:#e9eef7;color:var(--azul)}
+.tipos button.sel{background:var(--azul);color:#fff;box-shadow:inset 0 0 0 2px var(--dourado)}
+#aviso{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:300;background:var(--azul);color:#fff;padding:12px 18px;border-radius:12px;display:none;max-width:92vw;text-align:center;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;border-bottom:1px solid var(--linha);text-align:left}
+.foto-turma{width:100%;border-radius:12px;margin-top:8px}
+.recibo{border:2px solid var(--azul);border-radius:14px;padding:18px;background:#fff;position:relative;overflow:hidden}
+.documento-marca{position:relative;overflow:hidden;border:1px solid var(--linha);border-radius:14px;padding:14px;background:#fff;margin-bottom:10px}
+.marca-dagua{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(72%,420px);max-height:88%;object-fit:contain;opacity:.10;pointer-events:none;z-index:0}
+.recibo>*:not(.marca-dagua),.documento-marca>*:not(.marca-dagua){position:relative;z-index:1}
+.documento-marca textarea{background:rgba(255,255,255,.55)}
+.recibo h3{color:var(--azul);margin-top:0}
+header img{object-fit:cover;background:#fff}
+header .empresa-topo{font-size:13px;font-weight:700;color:var(--dourado2)}
+.logo-cabecalho{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.logo-cabecalho img{width:64px;height:64px;object-fit:contain;border-radius:12px;background:#fff}
+.logo-empresa-preview{width:96px;height:96px;object-fit:contain;border-radius:16px;border:2px solid var(--dourado);background:#fff}
+.campo-bloqueado{border:1.5px dashed var(--linha);border-radius:14px;padding:14px;text-align:center;background:#f8fafd}
+.assinatura{margin-top:38px;border-top:1.5px solid #333;padding-top:6px;text-align:center;font-size:13px}
+.duas{display:block}
+@media(min-width:900px){
+ body{padding-bottom:20px}
+ nav.abas{top:0;bottom:auto;left:auto;right:0;width:auto;background:none;border:0;padding:14px 18px}
+ nav.abas button{color:#cfe0f5;padding:8px 14px;border-radius:10px}
+ nav.abas button.ativa{color:#fff;background:rgba(255,255,255,.14);box-shadow:inset 0 -3px 0 var(--dourado)}
+ nav.abas .ico{display:inline;font-size:15px;margin-right:5px}
+ header{padding-right:620px}
+ .duas{display:grid;grid-template-columns:1fr 1.25fr;gap:14px;align-items:start}
+ .modal{align-items:center}.modal .folha{border-radius:20px}
+}
+
+/* ===== Tela de entrada (criar conta separado, como no Minha Chácara) ===== */
+#authTela{position:fixed;inset:0;z-index:200;overflow:auto;display:none;
+ background:linear-gradient(160deg,var(--azul) 0%,var(--azul2) 55%,#0d4a9e 100%);
+ padding:26px 16px calc(26px + env(safe-area-inset-bottom))}
+#authTela.aberta{display:block}
+.auth-wrap{max-width:440px;margin:0 auto}
+.auth-logo{text-align:center;color:#fff;margin:10px 0 20px}
+.auth-logo img{width:118px;height:118px;border-radius:26px;box-shadow:0 10px 30px rgba(0,0,0,.35);border:3px solid var(--dourado)}
+.auth-logo h1{margin:14px 0 2px;font-size:34px}
+.auth-logo h1 b{color:var(--dourado2)}
+.auth-logo p{margin:0;opacity:.88;font-size:15px}
+.auth-card{background:#fff;border-radius:20px;padding:22px;box-shadow:0 14px 40px rgba(0,0,0,.30)}
+.auth-card h2{margin:0 0 6px;color:var(--azul);font-size:22px}
+.auth-card button{width:100%;padding:15px;font-size:17px}
+.auth-erro{display:none;background:#fbeaea;color:#a11f1f;border:1.5px solid #f3c2c2;
+ border-radius:12px;padding:11px 13px;font-weight:600;margin-bottom:12px}
+.auth-link{display:block;text-align:center;margin-top:14px;color:var(--azul2);
+ font-weight:700;cursor:pointer;background:none!important;padding:6px!important;font-size:15px!important}
+.auth-sep{display:flex;align-items:center;gap:10px;color:var(--muted);margin:14px 0;font-size:13px}
+.auth-sep:before,.auth-sep:after{content:"";flex:1;border-top:1.5px solid var(--linha)}
+@media print{body>*{display:none!important}#areaImpressao{display:block!important}}
+#areaImpressao{display:none}
+html,body{overscroll-behavior-y:none}
+</style>
+</head>
+<body>
+<!-- Tela de entrada: criar conta / entrar, separado do aplicativo -->
+<div id="authTela" role="dialog" aria-label="Entrada do Marca Ponto">
+ <div class="auth-wrap">
+  <div class="auth-logo">
+   <img src="logo.png" alt="Marca Ponto">
+   <h1>Marca <b>Ponto</b></h1>
+   <p>Controle de diárias simples</p>
+  </div>
+  <div class="auth-card" id="authCard"></div>
+  <p style="text-align:center;color:#cfe0f5;font-size:13px;margin-top:16px">
+   Funciona sem internet, direto na obra. 📴</p>
+ </div>
+</div>
+<div style="background:#b32626;color:#fff;text-align:center;font-weight:700;padding:6px">🧪 v131 TESTE — não é o oficial · backend de teste</div>
+<header>
+ <div class="topo">
+  <img id="logoTopo" src="logo.png" alt="Logo">
+  <div><h1>Marca <b>Ponto</b></h1><div class="slogan">Controle de diárias simples</div>
+  <div class="empresa-topo" id="empresaTopo" style="display:none"></div></div>
+  <div class="papel"><span id="papelRotulo">Você é</span>
+   <select id="papelUsuario" onchange="trocarPapel(this.value)" style="width:auto;padding:6px;margin:0">
+    <option value="encarregado">Encarregado</option>
+    <option value="patrao">Patrão / dono</option>
+   </select>
+  </div>
+ </div>
+</header>
+<main>
+ <!-- HOJE -->
+ <section class="tela ativa" id="tela-hoje">
+  <div class="card">
+   <h2>📅 Turma do dia</h2>
+   <div class="linha">
+    <div><label>Data</label><input type="date" id="dataDia" onchange="renderHoje()"></div>
+    <div style="align-self:end"><button class="claro" style="width:100%" onclick="irHoje()">Hoje</button></div>
+   </div>
+   <div id="paradaDia"></div>
+   <div id="listaHoje"></div>
+   <button class="ouro" style="width:100%" onclick="abrirColaborador()">➕ Cadastrar colaborador</button>
+   <button style="width:100%;margin-top:8px" onclick="document.getElementById('cardProducao').scrollIntoView({behavior:'smooth'})">📏 Marcar produção do dia</button>
+  </div>
+  <div class="duas">
+   <div class="card">
+    <h3>🌧️ Dia sem produção</h3>
+    <p class="muted">Chuva, máquina estragada ou outro motivo. Não é falta do colaborador.</p>
+    <label>Motivo</label>
+    <select id="paradaMotivo"><option value="">— sem parada —</option><option>Chuva</option><option>Máquina estragada</option><option>Falta de material</option><option>Outro</option></select>
+    <div class="linha"><div><label>Parou que hora</label><input type="time" id="paradaHora"></div><div><label>Voltou que hora</label><input type="time" id="paradaHoraFim"></div></div><div class="linha">
+    <div><label>A turma foi liberada?</label><select id="paradaLiberada"><option value="nao">Não — só pausou e voltou</option><option value="sim">Sim — foi liberada (foi embora)</option></select></div><div><label>Observação</label><input id="paradaObs" placeholder="Ex.: choveu o dia inteiro"></div></div>
+    <button onclick="salvarParada()" style="width:100%">Registrar parada do dia</button>
+   </div>
+   <div class="card">
+    <h3 id="cardProducao">📏 Produção do dia</h3>
+    <div class="linha"><div><label>Metragem (m)</label><input type="number" step="0.01" min="0" id="prodMetros" placeholder="Ex.: 850"></div>
+    <div><label>Serviço</label><input id="prodServico" placeholder="Ex.: plantio de grama"></div></div>
+    <label>Observação</label><input id="prodObs">
+    <button onclick="salvarProducao()" style="width:100%">Salvar produção</button>
+    <h3 style="margin-top:18px">📸 Foto da turma</h3>
+    <input type="file" accept="image/*" capture="environment" onchange="salvarFotoTurma(this)">
+    <div id="fotoTurmaBox"></div>
+   </div>
+  </div>
+ </section>
+
+ <!-- COLABORADORES -->
+ <section class="tela" id="tela-colaboradores">
+  <div class="duas">
+   <div class="card" id="listaBox"><h2>👷 Colaboradores</h2><input id="buscaColab" placeholder="🔎 Pesquisar por nome ou ID (ex.: MP-0001)" oninput="renderColaboradores()" style="margin-bottom:10px"><div id="listaColaboradores"></div>
+    <button class="ouro" style="width:100%" onclick="abrirColaborador()">➕ Novo colaborador</button></div>
+   <div id="fichaBox"><div class="card"><p class="muted">Toque num colaborador para abrir a ficha dele — separada, só com as diárias dele.</p></div></div>
+  </div>
+ </section>
+
+ <!-- SEMANA -->
+ <section class="tela" id="tela-gastos">
+  <div class="card">
+   <h3>💸 Gastos</h3>
+   <p class="muted">Combustível, material e outros gastos para prestar conta ao patrão.</p>
+   <div id="listaGastos"></div>
+   <div class="linha"><div><label>Data</label><input type="date" id="gastoData"></div>
+   <div><label>Gasto</label><select id="gastoTipo" style="width:100%;padding:14px;font-size:17px;border-radius:10px">
+    <option>Combustível</option><option>Material</option><option>Marmita</option><option>Hotel</option><option>Aluguel</option>
+    <option>Transporte</option><option>Ferramenta</option><option>Outro</option></select></div>
+   <div><label>Quantidade</label><input type="number" step="1" min="0" id="gastoQtd" oninput="calcGasto()" placeholder="Ex.: 4 marmitas"></div>
+   <div><label>Valor de cada um (R$)</label><input type="number" step="0.01" min="0" id="gastoValor" oninput="calcGasto()" placeholder="Ex.: 150"></div></div>
+   <p class="muted" id="gastoTotalCalc"></p>
+   <p class="muted" id="gastoQuemInfo"></p>
+   <label>O que foi o gasto? (escreva)</label><input id="gastoObs" placeholder="Ex.: 5 sacos de cimento / combustível para levar a turma">
+   <button onclick="salvarGasto()" style="width:100%;margin-top:8px">Registrar gasto</button>
+  </div>
+ </section>
+
+ <section class="tela" id="tela-semana">
+  <div class="card">
+   <h2 id="tituloFechamento">🧾 Fechamento da semana</h2>
+   <div class="linha" style="margin-bottom:10px">
+    <button class="claro" id="perSemana" onclick="mudarPeriodoResumo('semana')">Semana</button>
+    <button class="claro" id="perQuinzena" onclick="mudarPeriodoResumo('quinzena')">Quinzena</button>
+    <button class="claro" id="perMes" onclick="mudarPeriodoResumo('mes')">Mês</button>
+   </div>
+   <div class="linha">
+    <button class="claro" onclick="mudarSemana(-1)">◀ Anterior</button>
+    <div style="text-align:center;font-weight:700;align-self:center" id="rotuloSemana"></div>
+    <div style="text-align:center;margin-top:6px"><label style="font-size:13px">📅 Início do resumo: <input type="date" id="inicioFechamentoResumo" onchange="definirPeriodoResumo(this.value,null)" style="padding:6px;font-size:14px"></label><br><label style="font-size:13px">📅 Fechamento do resumo: <input type="date" id="fimFechamentoResumo" onchange="definirPeriodoResumo(null,this.value)" style="padding:6px;font-size:14px"></label></div>
+    <button class="claro" onclick="mudarSemana(1)">Próximo ▶</button>
+   </div>
+  </div>
+  <div id="fechamentoBox"></div>
+  <div class="card">
+   <h3>📋 Resumo da obra (patrão → engenheiro)</h3>
+   <p class="muted">Texto mastigado, pronto para mandar no WhatsApp.</p>
+   <div class="documento-marca" id="resumoDoc">
+    <img id="resumoMarcaDagua" class="marca-dagua" src="logo.png" alt="" aria-hidden="true">
+    <div id="resumoLogoBox"></div>
+    <textarea id="resumoObra" rows="12" readonly></textarea>
+   </div>
+   <div class="linha">
+    <button onclick="copiarResumo()">📋 Copiar resumo</button>
+    <button class="verde" onclick="whatsResumo()">Enviar pelo WhatsApp</button>
+    <button class="ouro" onclick="imprimirResumo()">🖨️ Imprimir resumo</button>
+   </div>
+  </div>
+ </section>
+
+ <!-- EMPRESA -->
+ <section class="tela" id="tela-empresa">
+  <div class="duas">
+   <div>
+    <div class="card">
+     <h2>🏢 Empresa</h2>
+     <label>Nome da empresa</label><input id="empNome" placeholder="Ex.: Zé da Grama">
+     <label>Responsável (patrão/dono)</label><input id="empResponsavel">
+     <label>Encarregado (quem marca as diárias)</label><input id="empEncarregado">
+     <label>CPF ou CNPJ de quem paga (para o recibo)</label><input id="empDocumento" placeholder="Ex.: 00.000.000/0001-00">
+     <label>Cidade/UF do pagamento (para o recibo)</label><input id="empCidade" placeholder="Ex.: Sidrolândia/MS">
+     <label>💵 Como vai ser o pagamento da turma?</label><select id="empPagamentoTurma" style="width:100%;padding:14px;font-size:17px;border-radius:10px"><option value="semana">Por semana</option><option value="quinzena">Por quinzena (15 dias)</option><option value="mes">Por mês</option></select>
+     <label>📅 Data em que começou o fechamento (dia que a turma começou)</label><input type="date" id="empInicioFechamento">
+     <label>🍱 Valor da marmita cobrado do colaborador (R$) — deixe 0 se a empresa não cobra</label><input id="empMarmita" type="number" step="0.01" min="0" placeholder="0,00">
+     <label>🔐 Senha do patrão (6 números) — só o patrão muda os dados da empresa e entra no modo patrão</label>
+     <input id="empPinPatrao" type="password" inputmode="numeric" maxlength="6" placeholder="••••••">
+     <p class="muted" id="pinPatraoInfo"></p>
+     <button onclick="salvarEmpresa()" style="width:100%">Salvar empresa</button>
+     <h3 style="margin-top:18px">🖼️ Logo da empresa</h3>
+     <div id="logoEmpresaBox"></div>
+     <p class="muted" id="syncInfo" style="margin-top:10px"></p>
+    </div>
+<div class="card" style="text-align:center">
+     <h3>👷 Convidar o encarregado</h3>
+     <p class="muted">Gere o link e mande pro encarregado: ele cria a conta dele, entra na mesma empresa e marca as diárias da turma — sem a sua senha.</p>
+     <div id="conviteEncarregadoBox"><button class="ouro" onclick="gerarConviteEncarregado()">🔗 Gerar link do encarregado</button></div>
+    </div>
+    <div class="card">
+     <h3>🤖 Use com a sua Muse</h3>
+     <p class="muted">Você tem a Muse, a assistente pessoal da Meta? Copie o link do Marca Ponto e mande pra ela: ela abre o site e te ajuda a fechar a semana, conferir as diárias e montar o resumo pro engenheiro, junto com você.</p>
+     <button onclick="copiarLinkApp()">📋 Copiar link do aplicativo</button>
+     <p style="word-break:break-all;font-size:13px"><b id="linkAppTexto"></b></p>
+    </div>
+   </div>
+   <div>
+    <div class="card">
+     <h3>💰 Comissão</h3>
+     <p class="muted">Patrão e encarregado administram juntos: a comissão fica visível na ficha, no resumo e aqui, sem PIN.</p>
+     <div id="comissaoBox"></div>
+    </div>
+
+    <div class="card">
+     <h3>👤 Minha conta</h3>
+     <div id="contaBox"></div>
+    </div>
+    <div class="card">
+     <h3>💾 Backup</h3>
+     <p class="muted">Seus dados ficam neste aparelho e funcionam sem internet. Faça backup de vez em quando.</p>
+     <div class="linha">
+      <button class="claro" onclick="exportarBackup()">⬇️ Exportar backup</button>
+      <label style="align-self:center">⬆️ Importar<input type="file" accept="application/json" onchange="importarBackup(this)"></label>
+     </div>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <!-- PLANOS -->
+ <section class="tela" id="tela-planos">
+  <div class="card" style="text-align:center">
+   <h2>⭐ Planos do Marca Ponto</h2>
+   <p class="muted">Pix mensal, sem fidelidade. No anual você <b>paga 10 meses e usa 12</b>.</p>
+   <div class="linha" style="max-width:420px;margin:0 auto">
+    <button id="btnMensal" class="ouro" onclick="cicloPlano='mensal';renderPlanos()">Mensal</button>
+    <button id="btnAnual" class="claro" onclick="cicloPlano='anual';renderPlanos()">Anual (paga 10, usa 12)</button>
+   </div>
+   <p id="planoAtualInfo" style="font-weight:700;color:var(--azul)"></p>
+  </div>
+  <div id="cardsPlanos" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px"></div>
+ <div class="card" id="conviteCard" style="margin-top:14px;text-align:center"></div>
+ </section>
+ <div id="anuncioBox" style="display:none;margin:14px auto;max-width:760px"></div>
+</main>
+
+<nav class="abas">
+ <button class="ativa" data-tela="hoje" onclick="abrirTela('hoje',this)"><span class="ico">📅</span>Hoje</button>
+ <button data-tela="colaboradores" onclick="abrirTela('colaboradores',this)"><span class="ico">👷</span>Colaboradores</button>
+ <button data-tela="semana" onclick="abrirTela('semana',this)"><span class="ico">🧾</span>Resumo</button>
+ <button data-tela="gastos" onclick="abrirTela('gastos',this);renderSemana()"><span class="ico">💸</span>Gastos</button>
+ <button data-tela="planos" onclick="abrirTela('planos',this)"><span class="ico">⭐</span>Planos</button>
+ <button data-tela="empresa" onclick="abrirTela('empresa',this)"><span class="ico">🏢</span>Empresa</button>
+</nav>
+
+<div class="modal" id="modal"><div class="folha" id="modalFolha"></div></div>
+<div id="aviso"></div>
+<div id="areaImpressao"></div>
+<script>
+"use strict";
+/* ===== Camada de dados (local-first, pronta p/ sincronizar com Supabase na fase 2) =====
+   Papéis: encarregado lança no celular/obra (mesmo sem internet);
+   patrão/dono acompanha pelo site, fecha e vê comissão.
+   Toda alteração entra na fila `syncQueue` para envio futuro à nuvem. */
+const CHAVE="marcaPontoVNextTesteV1";
+let DB=carregar();
+function vazio(){return{empresa:{nome:"",responsavel:"",encarregado:"",logo:""},papel:"encarregado",
+ colaboradores:[],marcacoes:{},paradas:{},producao:{},fotosTurma:{},vales:[],recibos:{},gastos:[],pagamentos:[],excluidos:[],
+ comissao:{pinHash:"",itens:[]},syncQueue:[],seqRecibo:0,
+ plano:{id:"empresa",status:"teste",ciclo:"mensal",vencimento:""},conta:{email:"",confirmado:false},
+ convite:{codigo:"",metaConvites:10,diasPorMeta:30,planoCredito:"essencial",convidadosValidos:0,creditos:[],codigoUsado:"",usadoStatus:"",semanaGratis:null}};}
+function carregar(){try{const d=JSON.parse(localStorage.getItem(CHAVE));if(d&&d.colaboradores)return aplicarExcluidos(Object.assign(vazio(),d));}catch(e){}return vazio();}
+
+/* ===== Nuvem (Supabase): mesma conta e mesmos dados no site e no app ===== */
+const NUVEM_URL="https://migxmtevctghvrzrphjq.supabase.co"; /* v-next TESTE, nao publicar */
+const NUVEM_KEY="sb_publishable_BpfZZR3g_YrC1xf0Agxgog_8mDfzMqb";
+let nuvemTimer=null;
+function nuvemSessao(){try{return JSON.parse(localStorage.getItem("mp_nuvem_vnext"));}catch(e){return null;}}
+async function nuvemAuth(rota,corpo){
+ const r=await fetch(NUVEM_URL+"/auth/v1/"+rota,{method:"POST",
+  headers:{"apikey":NUVEM_KEY,"Content-Type":"application/json"},body:JSON.stringify(corpo)});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(d.msg||d.message||d.error_description||"erro "+r.status);
+ return d;}
+async function nuvemEntrar(email,senha){
+ const d=await nuvemAuth("token?grant_type=password",{email,password:senha});
+ if(DB.donoEmail&&DB.donoEmail!==email){DB=vazio();}DB.donoEmail=email;
+ localStorage.setItem("mp_nuvem_vnext",JSON.stringify({token:d.access_token,refresh:d.refresh_token,uid:d.user.id,email}));
+ await nuvemPuxar();return d;}
+async function nuvemCadastrar(nome,email,senha){
+ const d=await nuvemAuth("signup",{email,password:senha,data:{full_name:nome}});
+ if(d.access_token){if((DB.donoEmail&&DB.donoEmail!==email)||codigoConviteURL()){DB=vazio();}DB.donoEmail=email;localStorage.setItem("mp_nuvem_vnext",JSON.stringify({token:d.access_token,refresh:d.refresh_token,uid:d.user.id,email}));
+  await nuvemEnviar();}
+ return d;}
+async function nuvemRenovar(){
+ const s=nuvemSessao();if(!s||!s.refresh)return false;
+ try{const d=await nuvemAuth("token?grant_type=refresh_token",{refresh_token:s.refresh});
+  localStorage.setItem("mp_nuvem_vnext",JSON.stringify({token:d.access_token,refresh:d.refresh_token,uid:d.user.id,email:s.email}));
+  return true;}catch(e){return false;}}
+async function nuvemFetch(url,op){
+ op=op||{};let s=nuvemSessao();
+ const faz=()=>fetch(url,Object.assign({},op,{headers:Object.assign({"apikey":NUVEM_KEY,"Authorization":"Bearer "+(s?s.token:"")},op.headers||{})}));
+ let r=await faz();
+ if((r.status===401||r.status===403)&&await nuvemRenovar()){s=nuvemSessao();r=await faz();}
+ return r;}
+function empresaLigada(){try{return JSON.parse(localStorage.getItem("mp_empresa_vnext"));}catch(e){return null;}}
+function donoDados(){const s=nuvemSessao(),e=empresaLigada();return e&&e.dono&&s&&e.dono!==s.uid?e.dono:(s?s.uid:null);}
+function souPatrao(){return false;} /* v-next: sem link de patrao; patrao = dono da empresa */
+/* ===== v-next: papel, autor/hora, diaria pra frente, arquivar ===== */
+/* Decisao Wellyngton 27/12 noite: na barra "Voce e: Encarregado" nao pode
+   mudar para patrao. Papel vem do vinculo/servidor: membro convidado fica
+   travado como encarregado, sem seletor de troca; dono e patrao com visao
+   completa. Trava de tela nao substitui a trava de servidor (plano v2). */
+function papelVinculo(){const e=empresaLigada(),ses=nuvemSessao();
+ if(e&&e.papel==="encarregado"&&(!ses||e.dono!==ses.uid))return "encarregado";
+ if(ses&&ses.uid&&(!e||!e.dono||e.dono===ses.uid))return "patrao";
+ return null;}
+function papelTravado(){return papelVinculo()!==null;}
+function aplicarPapelVinculo(){const pv=papelVinculo();if(pv)DB.papel=pv;return pv;}
+function ehPatrao(){const pv=papelVinculo();return pv?pv==="patrao":DB.papel==="patrao";}
+function exigirPatrao(acao){if(ehPatrao())return true;aviso("Só o patrão pode "+acao+". O encarregado não tem esse acesso.",true);return false;}
+function autorAtual(){const ses=nuvemSessao();return{autorId:(ses&&ses.uid)||DB.donoEmail||"local",autorPapel:ehPatrao()?"patrao":"encarregado",autorNome:ehPatrao()?(DB.empresa.responsavel||"Patrão"):(DB.empresa.encarregado||"Encarregado"),atualizadoEm:new Date().toISOString()};}
+function carimbar(obj){return Object.assign(obj||{},autorAtual());}
+function fmtAutor(o){if(!o||(!o.autorNome&&!o.por&&!o.marcadoPor))return"";const quem=o.autorNome||o.por||o.marcadoPor;const q=o.atualizadoEm||o.em;let hora="";if(q){const d=new Date(q);if(!isNaN(d))hora=" · "+d.toLocaleDateString("pt-BR")+" "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});}return quem+hora;}
+function ativos(){return DB.colaboradores.filter(c=>!c.arquivado);}
+function arquivados(){return DB.colaboradores.filter(c=>c.arquivado&&!c.baixado);}
+function diariaNaData(c,data){const h=(c.diariaHistorico||[]).slice().sort((a,b)=>a.desde<b.desde?-1:1);let v=num(c.diaria);for(const e of h){if(data>=e.desde)v=num(e.valor);}return v;}
+function brutoPeriodo(c,ini,fim){let t=0;for(let d=ini;d<=fim;d=addDias(d,1)){const m=marcacao(c.id,d);if(m&&TIPOS[m.tipo])t+=TIPOS[m.tipo].valor*diariaNaData(c,d);}return t;}
+function ultimoDiaMarcado(id){let u="";Object.keys(DB.marcacoes).forEach(k=>{const[ci,data]=k.split("|");if(ci===id&&data>u)u=data;});return u;}
+function periodoPagoTravado(c,data){return !!(c&&c.pagoAte&&data&&data<=c.pagoAte);}
+/* Decisao Wellyngton 27/12: arquivado sai da turma, mas a pendencia fica
+   no resumo ate o patrao confirmar o pagamento e o pago aparecer no app.
+   Encarregado so da baixa depois disso; antes, erro claro. */
+function inicioPendencia(c,ini){if(c.pagoAte)return addDias(c.pagoAte,1);
+ let u=ini;Object.keys(DB.marcacoes||{}).forEach(k=>{const[ci,data]=k.split("|");if(ci===c.id&&data<u)u=data;});
+ (DB.vales||[]).forEach(v=>{if(v.colabId===c.id&&v.data&&v.data<u)u=v.data;});return u;}
+function pendenciasArquivados(ini,fim,fechFn){return arquivados().map(c=>{
+  const iniP=inicioPendencia(c,ini);if(iniP>fim)return null;
+  const f=fechFn(c,iniP,fim);
+  return (f.diarias>0||f.liquido!==0||f.totalVales>0)?{c,ini:iniP,fim,f}:null;}).filter(Boolean);}
+function podeDarBaixa(c,ini,fim,fechFn){const iniP=inicioPendencia(c,ini);
+ if(iniP>fim)return true;const f=fechFn(c,iniP,fim);
+ return !(f.diarias>0||f.liquido!==0||f.totalVales>0);}
+function aplicarPapelNaTela(){aplicarPapelVinculo();const pat=ehPatrao();
+ document.querySelectorAll('nav.abas button[data-tela="empresa"]').forEach(b=>b.style.display=pat?"":"none");
+ const sec=document.getElementById("tela-empresa");if(sec&&!pat)sec.classList.remove("ativa");
+ if(!pat&&sec&&sec.dataset.eraAtiva){delete sec.dataset.eraAtiva;abrirTela("hoje");}
+ const sel=document.getElementById("papelUsuario"),rot=document.getElementById("papelRotulo");
+ if(sel){sel.value=pat?"patrao":"encarregado";const travado=papelTravado();
+  sel.disabled=travado;sel.style.display=travado?"none":"";}
+ if(rot)rot.textContent=papelTravado()?(pat?"Você é: Patrão / dono 🔒":"Você é: Encarregado 🔒"):"Você é";}
+
+async function gerarConvitePatrao(){return aviso("Não existe link de patrão. O patrão cria a conta dele e convida o encarregado.",true);}
+function copiarLinkPatrao(){aviso("Não existe link de patrão.",true);}
+function whatsLinkPatrao(){aviso("Não existe link de patrão.",true);}
+async function gerarConviteEncarregado(){if(!exigirPatrao("convidar o encarregado"))return;const s=nuvemSessao();if(!s||!s.token)return aviso("Entre na sua conta primeiro.",true);
+ let codigo;
+ try{const r=await nuvemFetch(NUVEM_URL+"/rest/v1/rpc/mp_criar_convite",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({p_empresa:donoDados()||s.uid,p_papel:"encarregado"})});
+  const d=await r.json().catch(()=>({}));if(!r.ok||d.ok===false)throw new Error(d.motivo||d.message||("erro "+r.status));codigo=d.codigo;}catch(e){return aviso("Não consegui gerar o link ("+e.message+").",true);}
+ const link=location.origin+location.pathname+"?conviteEncarregado="+codigo;
+ window._linkEncarregado=link;
+ $("conviteEncarregadoBox").innerHTML='<p style="word-break:break-all;font-size:14px"><b>'+esc(link)+'</b></p><div class="linha"><button onclick="copiarLinkEncarregado()">📋 Copiar link</button><button class="verde" onclick="whatsLinkEncarregado()">💬 Mandar no WhatsApp</button></div><p class="muted">Quem abrir esse link e criar conta entra como encarregado desta empresa, já com as limitações do encarregado.</p>';
+ aviso("Link do encarregado gerado 🔗");}
+function copiarLinkEncarregado(){if(navigator.clipboard)navigator.clipboard.writeText(window._linkEncarregado).then(()=>aviso("Link do encarregado copiado!"));}
+function whatsLinkEncarregado(){abrirWhats("","Olá! Marque as diárias da turma no Marca Ponto por este link: "+window._linkEncarregado+"\nCrie sua conta nele que você entra na empresa como encarregado.");}
+async function resgatarConvitePatrao(codigo){const s=nuvemSessao();if(!s||!s.token||!codigo)return false;
+ try{const r=await nuvemFetch(NUVEM_URL+"/rest/v1/rpc/mp_resgatar_convite",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({p_codigo:codigo})});
+  if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.message||("erro "+r.status));}
+  const linhas=await r.json();const v=Array.isArray(linhas)?linhas[0]:linhas;if(v&&v.ok===false)throw new Error(v.motivo||"convite inválido");
+  const donoConvite=v&&(v.empresa||v.dono);
+  if(donoConvite){if(v.papel&&v.papel!=="encarregado")throw new Error("convite de patrão não existe mais; peça o link de encarregado ao patrão");
+   localStorage.setItem("mp_empresa_vnext",JSON.stringify({dono:donoConvite,papel:"encarregado"}));
+   DB=vazio();DB.donoEmail=s.email;DB.papel="encarregado";localStorage.setItem(CHAVE,JSON.stringify(DB));
+   await nuvemPuxar();aplicarPapelNaTela();aviso("Você entrou como encarregado da empresa 👷");return true;}
+ }catch(e){aviso("Convite do encarregado: "+e.message,true);}
+ return false;}
+function codigoConviteURL(){const q=new URLSearchParams(location.search);return q.get("conviteEncarregado")||q.get("convitePatrao");}
+function nuvemStatus(t){try{localStorage.setItem("mp_sync_vnext",t);}catch(e){}
+ const el=document.getElementById("syncStatus");if(el)el.textContent=t;}
+/* ===== Sincronização v2 (v128) =====
+   Fila única: leitura e envio entram na mesma fila e rodam um por vez.
+   Trabalho pendente nunca é descartado: chamadas iguais ainda esperando
+   são agrupadas (a que espera lê o estado mais recente ao executar) e
+   todos os chamadores recebem o resultado.
+   Leitura só via mp_ler_dados; gravação só via mp_gravar_dados, com a
+   revisão lida e ID de operação determinístico (reenvio da mesma foto
+   da fila reutiliza o ID e o servidor devolve o resultado original).
+   Em conflito: baixa, junta por ID e tenta de novo (máx. 3 vezes).
+   A fila local é confirmada item a item: só saem os IDs que estavam na
+   foto enviada; alteração feita durante o envio fica para o próximo.
+   Exclusões viram lápides em DB.excluidos ({tipo,id,em}): a união junta
+   as lápides dos dois lados e apaga o item correspondente, para ele não
+   ressuscitar de um aparelho atrasado. Pagamentos/recibos são imutáveis
+   e não têm lápide. */
+function syncEstado(){try{return JSON.parse(localStorage.getItem("mp_sync_estado_vnext"))||{};}catch(e){return{};}}
+function syncSalvarEstado(e){try{localStorage.setItem("mp_sync_estado_vnext",JSON.stringify(e));}catch(err){}}
+function aparelhoId(){const e=syncEstado();if(!e.aparelho){e.aparelho="ap-"+uid();syncSalvarEstado(e);}return e.aparelho;}
+function revisaoLida(){const e=syncEstado();return (e.dono===donoDados()&&typeof e.revisao==="number")?e.revisao:0;}
+function gravarRevisao(rev){const e=syncEstado();e.dono=donoDados();e.revisao=rev;syncSalvarEstado(e);}
+function hashTexto(t){let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h.toString(36);}
+/* Recibos no app são objeto {colab|ini|fim: recibo}; a RPC exige array
+   com id (imutabilidade por ID). Converte só no fio, ida e volta. */
+function lapidesValidas(lista){const m={};
+ (Array.isArray(lista)?lista:[]).forEach(x=>{if(!x||!x.tipo||x.id==null||x.id==="")return;
+  const lapide={tipo:String(x.tipo),id:String(x.id),em:x.em||""};
+  const chave=lapide.tipo+"|"+lapide.id;
+  if(!m[chave]||lapide.em>m[chave].em)m[chave]=lapide;});
+ return Object.values(m).sort((a,b)=>(a.tipo+"|"+a.id).localeCompare(b.tipo+"|"+b.id));}
+function unirLapides(a,b){return lapidesValidas([].concat(a||[],b||[]));}
+function registrarExclusao(tipo,id){if(id==null||id==="")return;
+ DB.excluidos=unirLapides(DB.excluidos,[{tipo:tipo,id:String(id),em:new Date().toISOString()}]);}
+function removerLapide(tipo,id){DB.excluidos=lapidesValidas(DB.excluidos)
+ .filter(x=>!(x.tipo===tipo&&x.id===String(id)));}
+/* Aplica as lápides num documento (local, importado ou mesclado).
+   Marcação/parada/produção recriadas DEPOIS da exclusão (campo em mais
+   novo que a lápide) vencem e a lápide sai; item atrasado, sem em ou
+   com em antigo, não volta. Foto da turma: a lápide guarda o hash da
+   foto apagada, então foto nova diferente entra e a antiga não volta.
+   Lápide de colaborador cobre também marcações e vales dele. */
+function aplicarExcluidos(doc){if(!doc)return doc;
+ doc.excluidos=lapidesValidas(doc.excluidos);
+ const porChave=new Map(doc.excluidos.map(x=>[x.tipo+"|"+x.id,x]));
+ const colaboradores=new Set(doc.excluidos.filter(x=>x.tipo==="colaborador").map(x=>x.id));
+ const fora=(tipo,id)=>porChave.has(tipo+"|"+id);
+ const superadas=new Set();
+ if(Array.isArray(doc.colaboradores))
+  doc.colaboradores=doc.colaboradores.filter(c=>c&&!fora("colaborador",c.id));
+ if(Array.isArray(doc.gastos))
+  doc.gastos=doc.gastos.filter(g=>g&&!fora("gasto",g.id));
+ if(Array.isArray(doc.vales))
+  doc.vales=doc.vales.filter(v=>v&&!fora("vale",v.id)
+   &&!colaboradores.has(v.colabId)&&!colaboradores.has(v.colaboradorId));
+ if(doc.comissao&&Array.isArray(doc.comissao.itens))
+  doc.comissao.itens=doc.comissao.itens.filter(i=>i&&!fora("comissao",i.id));
+ [["marcacoes","marcacao"],["paradas","parada"],["producao","producao"],["fotosTurma","fotoTurma"]]
+ .forEach(([campo,tipo])=>{
+  if(!doc[campo]||typeof doc[campo]!=="object"||Array.isArray(doc[campo]))doc[campo]={};
+  Object.keys(doc[campo]).forEach(chave=>{
+   const item=doc[campo][chave];let apagar=false;
+   if(campo==="marcacoes"&&colaboradores.has(chave.split("|")[0]))apagar=true;
+   else{
+    const lapide=porChave.get(tipo+"|"+chave);
+    if(lapide){
+     if(campo!=="fotosTurma"&&item&&item.em&&lapide.em&&item.em>lapide.em)
+      superadas.add(tipo+"|"+chave);
+     else apagar=true;}
+    if(campo==="fotosTurma"&&!apagar
+     &&porChave.has("fotoTurma|"+chave+"|"+hashTexto(String(item||""))))apagar=true;}
+   if(apagar)delete doc[campo][chave];});});
+ const lapideLogo=porChave.get("logoEmpresa|logo");
+ if(lapideLogo&&doc.empresa){
+  if(doc.empresa.logoEm&&lapideLogo.em&&doc.empresa.logoEm>lapideLogo.em)
+   superadas.add("logoEmpresa|logo");
+  else doc.empresa.logo="";}
+ if(superadas.size)
+  doc.excluidos=doc.excluidos.filter(x=>!superadas.has(x.tipo+"|"+x.id));
+ return doc;}
+function recibosParaNuvem(obj){return Object.entries(obj||{}).map(([chave,r])=>Object.assign({},r,{id:(r&&r.id)||chave,chave}));}
+function recibosDaNuvem(v){if(Array.isArray(v)){const o={};v.forEach(r=>{if(r)o[r.chave||r.id]=r;});return o;}return v||{};}
+function unirPorId(local,nuvem,nuvemVence){const m={};
+ (nuvem||[]).forEach(x=>{if(x&&x.id)m[x.id]=x;});
+ (local||[]).forEach(x=>{if(x&&x.id&&(!nuvemVence||!m[x.id]))m[x.id]=x;});
+ return Object.values(m);}
+function juntarComNuvem(nuvem){
+ if(!nuvem||!Object.keys(nuvem).length)return false;
+ const conta=DB.conta,comLocal=DB.comissao,filaLocal=DB.syncQueue||[],papelLocal=DB.papel;
+ const temPendente=filaLocal.length>0;
+ const local=DB;
+ DB=Object.assign(vazio(),JSON.parse(JSON.stringify(nuvem)));
+ DB.recibos=Object.assign({},recibosDaNuvem(nuvem.recibos));
+ DB.excluidos=unirLapides(local.excluidos,nuvem.excluidos);
+ /* Categorias por ID: união; pagamentos/recibos a nuvem vence (imutáveis). */
+ DB.colaboradores=unirPorId(local.colaboradores,DB.colaboradores,false);
+ DB.gastos=unirPorId(local.gastos,DB.gastos,false);
+ DB.vales=unirPorId(local.vales,DB.vales,false);
+ DB.pagamentos=unirPorId(local.pagamentos,DB.pagamentos,true);
+ const recLocais=local.recibos||{};
+ Object.keys(recLocais).forEach(k=>{if(!DB.recibos[k])DB.recibos[k]=recLocais[k];});
+ ["marcacoes","paradas","producao","fotosTurma"].forEach(c=>{
+  DB[c]=Object.assign({},DB[c]||{},local[c]||{});});
+ /* Campos únicos: com alteração local pendente, o local manda; sem
+    pendência, vale a nuvem. seqRecibo nunca volta. */
+ if(temPendente){DB.empresa=local.empresa;DB.plano=local.plano;DB.convite=local.convite;}
+ DB.papel=papelLocal;aplicarPapelVinculo();DB.donoEmail=local.donoEmail;
+ DB.seqRecibo=Math.max(DB.seqRecibo||0,local.seqRecibo||0);
+ if(souPatrao())DB.papel="patrao";
+ DB.conta=conta;DB.comissao=comLocal||DB.comissao;DB.syncQueue=filaLocal;
+ DB.atualizadoEm=[local.atualizadoEm||"",nuvem.atualizadoEm||""].sort().pop()||DB.atualizadoEm;
+ aplicarExcluidos(DB);
+ return true;}
+function copiaParaNuvem(){
+ aplicarExcluidos(DB);
+ (DB.pagamentos||[]).forEach(pg=>{if(pg&&!pg.id)pg.id=uid();});
+ (DB.syncQueue||[]).forEach(q=>{if(q&&!q.id)q.id=uid();});
+ const copia=JSON.parse(JSON.stringify(DB));
+ delete copia.conta;delete copia.comissao;delete copia.syncQueue;
+ delete copia.papel;delete copia.donoEmail; /* papel/dono são do aparelho, não do documento */
+ copia.recibos=recibosParaNuvem(DB.recibos);
+ return copia;}
+function estavel(v){if(Array.isArray(v))return "["+v.map(estavel).join(",")+"]";
+ if(v&&typeof v==="object")return "{"+Object.keys(v).sort().map(k=>JSON.stringify(k)+":"+estavel(v[k])).join(",")+"}";
+ return JSON.stringify(v);}
+async function rpcNuvem(nome,corpo){
+ const r=await nuvemFetch(NUVEM_URL+"/rest/v1/rpc/"+nome,{method:"POST",
+  headers:{"Content-Type":"application/json"},body:JSON.stringify(corpo)});
+ const d=await r.json().catch(()=>null);
+ if(!r.ok)throw new Error((d&&(d.message||d.hint))||("erro "+r.status));
+ return d;}
+async function enviarInterno(tentativa){
+ tentativa=tentativa||0;
+ const s=nuvemSessao();if(!s||!s.token){nuvemStatus("☁️ Sem login na nuvem — entre de novo para sincronizar");return false;}
+ const copia=copiaParaNuvem();
+ const idsEnviados=(DB.syncQueue||[]).map(q=>q.id).filter(Boolean);
+ const operacao=idsEnviados.length?("op-"+hashTexto(idsEnviados.join("|")))
+  :("op-"+hashTexto(aparelhoId()+"|"+revisaoLida()+"|"+(DB.atualizadoEm||"")));
+ try{
+  const res=await rpcNuvem("mp_gravar_dados",{p_empresa:donoDados(),p_dados:copia,
+   p_revisao_lida:revisaoLida(),p_operacao:operacao,p_aparelho:aparelhoId()});
+  if(res&&res.conflito){
+   if(tentativa>=3){nuvemStatus("☁️ Conflito de sincronização — tente de novo");return false;}
+   juntarComNuvem(res.dados);gravarRevisao(res.revisao);
+   try{localStorage.setItem(CHAVE,JSON.stringify(DB));}catch(e){}
+   atualizarTopo();renderHoje();renderColaboradores();renderSemana();
+   return enviarInterno(tentativa+1);}
+  if(!res||!res.ok)throw new Error("resposta inesperada do servidor");
+  gravarRevisao(res.revisao);
+  /* Confirmação item a item: só saem os IDs da foto enviada. */
+  DB.syncQueue=(DB.syncQueue||[]).filter(q=>!idsEnviados.includes(q.id));
+  try{localStorage.setItem(CHAVE,JSON.stringify(DB));}catch(e){}
+  nuvemStatus("☁️ Sincronizado "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}));
+  if(DB.syncQueue.length)nuvemAgendar();
+  return true;
+ }catch(e){nuvemStatus("☁️ Não sincronizou ("+e.message+")");return false;}}
+async function puxarInterno(){
+ const s=nuvemSessao();if(!s||!s.token)return{ok:false};
+ try{
+  const res=await rpcNuvem("mp_ler_dados",{p_empresa:donoDados()});
+  const nuvem=res?res.dados:null,revisao=res?res.revisao:0;
+  const mudou=revisao!==revisaoLida();
+  if(nuvem&&Object.keys(nuvem).length){
+   juntarComNuvem(nuvem);gravarRevisao(revisao);
+   try{localStorage.setItem(CHAVE,JSON.stringify(DB));}catch(e){}
+   atualizarTopo();renderHoje();renderColaboradores();renderSemana();
+   /* União trouxe item só local (qualquer categoria): reenvia. */
+   if(estavel(copiaParaNuvem())!==estavel(Object.assign({},nuvem)))
+    await enviarInterno();
+  }else if((DB.syncQueue||[]).length||(DB.colaboradores||[]).length){
+   gravarRevisao(0);await enviarInterno();}
+  return{ok:true,mudou,revisao};
+ }catch(e){nuvemStatus("☁️ Não sincronizou ("+e.message+")");return{ok:false};}}
+/* Fila única de sincronização */
+const filaSync=[];let syncRodando=false;
+function enfileirarSync(tipo){
+ return new Promise(resolve=>{
+  const esperando=filaSync.find(j=>j.tipo===tipo);
+  if(esperando){esperando.resolvers.push(resolve);return;}
+  filaSync.push({tipo,resolvers:[resolve]});processarFilaSync();});}
+async function processarFilaSync(){
+ if(syncRodando)return;syncRodando=true;
+ while(filaSync.length){
+  const job=filaSync.shift();let resultado;
+  try{resultado=job.tipo==="enviar"?await enviarInterno()
+    :job.tipo==="sincronizar"?await sincronizarInterno()
+    :await puxarInterno();}
+  catch(e){resultado=job.tipo==="enviar"?false:{ok:false};}
+  job.resolvers.forEach(r=>r(resultado));}
+ syncRodando=false;}
+function nuvemEnviar(){return enfileirarSync("enviar");}
+function nuvemPuxar(){return enfileirarSync("puxar");}
+async function sincronizarInterno(){
+ const p=await puxarInterno();
+ if(!p.ok)return false;
+ if((DB.syncQueue||[]).length)return enviarInterno();
+ return true;}
+function nuvemAgendar(){clearTimeout(nuvemTimer);nuvemTimer=setTimeout(()=>enfileirarSync("enviar"),1500);}
+/* Sincronização automática: baixa o mais novo a cada 15s, ao voltar pra tela e ao reconectar */
+let nuvemAutoTimer=setInterval(()=>{if(!document.hidden)nuvemPuxar().then(()=>{if(fichaAtual)renderFicha(fichaAtual,true);});},15000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)nuvemPuxar();});
+window.addEventListener("online",()=>{nuvemPuxar();});
+async function sincronizarAgora(){nuvemStatus("☁️ Sincronizando...");
+ const ok=await enfileirarSync("sincronizar");
+ aviso(ok?"Sincronizado com a nuvem ☁️":"Não sincronizou. Confira internet e login.",!ok);
+ atualizarTopo();renderHoje();renderColaboradores();renderSemana();
+ if(fichaAtual)renderFicha(fichaAtual);}
+function salvar(op){DB.atualizadoEm=new Date().toISOString();if(op)DB.syncQueue.push({id:uid(),op:op,em:DB.atualizadoEm,por:DB.papel});
+ try{localStorage.setItem(CHAVE,JSON.stringify(DB));nuvemAgendar();}catch(e){aviso("Espaço cheio no aparelho. Faça backup e apague fotos antigas.",true);}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const moeda=v=>(Number(v)||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const num=v=>{const n=parseFloat(String(v).replace(",","."));return isNaN(n)?0:n;};
+const hojeISO=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+function fmtData(iso){if(!iso)return"";const[a,m,d]=iso.split("-");return d+"/"+m+"/"+a;}
+function addDias(iso,n){const d=new Date(iso+"T12:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function segundaDe(iso){const d=new Date(iso+"T12:00:00");const dia=(d.getDay()+6)%7;d.setDate(d.getDate()-dia);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+const DIAS=["segunda","terça","quarta","quinta","sexta","sábado","domingo"];
+function aviso(t,erro){const a=$("aviso");a.textContent=t;a.style.background=erro?"#b32626":"var(--azul)";a.style.display="block";clearTimeout(a._t);a._t=setTimeout(()=>a.style.display="none",3400);}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+function codigoColab(c){if(!c.codigo){let n=0;DB.colaboradores.forEach(x=>{const m=/^MP-(\d+)$/.exec(x.codigo||"");if(m)n=Math.max(n,+m[1]);});c.codigo="MP-"+String(n+1).padStart(4,"0");}return c.codigo;}
+function garantirCodigos(){let mudou=false;DB.colaboradores.forEach(c=>{if(!c.codigo){codigoColab(c);mudou=true;}});if(mudou)salvar("codigos_colaboradores");}
+function iniciais(n){return(n||"?").trim().split(/\s+/).slice(0,2).map(p=>p[0]).join("").toUpperCase();}
+function avatarHTML(c){return c.foto?`<img src="${c.foto}" alt="">`:`<div class="avatar">${esc(iniciais(c.nome))}</div>`;}
+/* Logo da empresa: recurso dos planos pagos (Essencial/Profissional/Empresa,
+   incl. teste Empresa). No Grátis fica guardada, sem apagar, mas não aparece. */
+function planoPago(){return !!(DB.plano&&DB.plano.id&&DB.plano.id!=="gratis");}
+function logoEmpresa(){return planoPago()&&DB.empresa&&DB.empresa.logo?DB.empresa.logo:"";}
+function marcaDaguaHTML(){const logo=logoEmpresa();
+ return`<img class="marca-dagua" src="${logo||"logo.png"}" alt="" aria-hidden="true">`;}
+function logoCabecalhoHTML(subtitulo){const logo=logoEmpresa();
+ return`<div class="logo-cabecalho"><img src="${logo||"logo.png"}" alt="${logo?"Logo da empresa":"Marca Ponto"}">
+  <div><b style="color:var(--azul);font-size:18px">${esc(DB.empresa.nome||"Marca Ponto")}</b>
+  ${subtitulo?`<div class="muted">${esc(subtitulo)}</div>`:""}</div></div>`;}
+function atualizarTopo(){aplicarPapelNaTela();const _pu=$("papelUsuario");if(_pu){_pu.value=ehPatrao()?"patrao":"encarregado";}const img=$("logoTopo"),nome=$("empresaTopo");if(!img)return;
+ const logo=logoEmpresa();img.src=logo||"logo.png";
+ img.alt=logo?"Logo de "+(DB.empresa.nome||"empresa"):"Marca Ponto";
+ if(nome){nome.textContent=DB.empresa.nome||"";nome.style.display=DB.empresa.nome?"block":"none";}const conta=(typeof carregarConta==="function")?carregarConta():null;let el=$("contaTopo");if(!el&&nome){el=document.createElement("div");el.id="contaTopo";el.style.cssText="text-align:center;font-size:12px;opacity:.75;padding:14px 10px 90px";document.querySelector("main").after(el);}if(el){el.innerHTML=conta&&conta.email?"Marca Ponto v131 TESTE (não é o oficial)<br>Desenvolvido por WJ Produções<br>👤 "+esc(conta.email)+'<br><span id="syncStatus">'+esc(localStorage.getItem("mp_sync_vnext")||"☁️ Sincronização")+'</span>'+'<br><button onclick="atualizarApp()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #0b3d91;background:#fff;color:#0b3d91;font-size:15px">🔄 Atualizar o aplicativo</button>'+'<br><button onclick="sairConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:1px solid #b32626;background:#fff;color:#b32626;font-size:15px">Sair da conta</button>'+(ehPatrao()?'<br><button onclick="excluirConta()" style="margin-top:8px;padding:10px 22px;border-radius:10px;border:none;background:#b32626;color:#fff;font-size:15px">Excluir minha conta</button>':""):"";}}
+
+/* ===== Regras de diária ===== */
+const TIPOS={inteiro:{rotulo:"Dia inteiro",valor:1,classe:"ok"},
+ meio_manha:{rotulo:"Meio período — manhã",valor:.5,classe:"meio"},
+ meio_tarde:{rotulo:"Meio período — tarde",valor:.5,classe:"meio"},
+ atraso:{rotulo:"Atraso",valor:1,classe:"atraso"},
+ falta:{rotulo:"Falta",valor:0,classe:"falta"},
+ folga:{rotulo:"Folga / fim de semana",valor:0,classe:"folga"}};
+function marcacao(colabId,data){return DB.marcacoes[colabId+"|"+data]||null;}
+function diariasEntre(colabId,ini,fim){let t=0;for(let d=ini;d<=fim;d=addDias(d,1)){const m=marcacao(colabId,d);if(m&&TIPOS[m.tipo])t+=TIPOS[m.tipo].valor;}return t;}
+
+function horasDoDia(m){if(!m||TIPOS[m.tipo].valor===0)return 0;
+ const min=h=>{if(!h)return null;const[a,b]=h.split(":").map(Number);return a*60+b;};
+ const e=min(m.entrada),as=min(m.almocoSaida),av=min(m.almocoVolta),sa=min(m.saida);
+ let t=0;
+ if(m.tipo==="meio_manha"){if(e!=null&&as!=null)t=Math.max(0,as-e);}
+ else if(m.tipo==="meio_tarde"){if(av!=null&&sa!=null)t=Math.max(0,sa-av);else if(e!=null&&sa!=null)t=Math.max(0,sa-e);}
+ else{if(e!=null&&as!=null)t+=Math.max(0,as-e);if(av!=null&&sa!=null)t+=Math.max(0,sa-av);
+  if(!t&&e!=null&&sa!=null)t=Math.max(0,sa-e);}
+ return t/60;}
+function fmtHoras(h){const H=Math.floor(h),M=Math.round((h-H)*60);return H+"h"+(M?String(M).padStart(2,"0"):"");}
+function horasEntre(colabId,ini,fim){let t=0;for(let d=ini;d<=fim;d=addDias(d,1))t+=horasDoDia(marcacao(colabId,d));return t;}
+function valesEntre(colabId,ini,fim){return DB.vales.filter(v=>v.colabId===colabId&&v.data>=ini&&v.data<=fim);}
+function fechamento(c,ini){const fim=addDias(ini,6);const diarias=diariasEntre(c.id,ini,fim);
+ const bruto=brutoPeriodo(c,ini,fim);const vales=valesEntre(c.id,ini,fim);
+ const totalVales=vales.reduce((s,v)=>s+num(v.valor),0);
+ let marmitas=0,faltas=0,descontoMarmita=0;for(let d=ini;d<=fim;d=addDias(d,1)){const m=marcacao(c.id,d);
+  if(m&&m.marmita){marmitas++;descontoMarmita+=m.marmitaValor!=null?num(m.marmitaValor):num(DB.empresa.valorMarmita);}if(m&&m.tipo==="falta")faltas++;}
+ return{ini,fim,diarias,bruto,vales,totalVales,marmitas,faltas,descontoMarmita,
+  liquido:bruto-totalVales-descontoMarmita};}
+
+/* ===== Navegação / papel ===== */
+let semanaAtual=segundaDe(hojeISO()),fichaAtual=null,periodoResumo="semana";
+function mudarPeriodoResumo(p){periodoResumo=p;DB.empresa.periodoIni="";DB.empresa.periodoFim="";salvar("periodo_resumo");renderSemana();}
+function perguntarPagamentoTurma(){if(DB.empresa.pagamentoTurma)return;
+ abrirModal(`<h3 style="color:var(--azul);margin-top:0">💵 Como vai ser o pagamento da turma?</h3>
+ <p class="muted">Escolha como o patrão paga. O fechamento e o resumo já abrem nesse período. Dá pra trocar depois na aba Empresa.</p>
+ <button class="ouro" style="width:100%;margin-bottom:8px" onclick="definirPagamentoTurma('semana')">Por semana</button>
+ <button class="ouro" style="width:100%;margin-bottom:8px" onclick="definirPagamentoTurma('quinzena')">Por quinzena (15 dias)</button>
+ <button class="ouro" style="width:100%" onclick="definirPagamentoTurma('mes')">Por mês</button>`);}
+function definirPagamentoTurma(p){DB.empresa.pagamentoTurma=p;periodoResumo=p;salvar("pagamento_turma");fecharModal();aviso("Pagamento da turma: "+(p==="mes"?"por mês":p==="quinzena"?"por quinzena":"por semana")+".");}
+function definirPeriodoResumo(ini,fim){const per=periodoAtual();
+ DB.empresa.periodoIni=ini||per.ini;DB.empresa.periodoFim=fim||per.fim;
+ if(DB.empresa.periodoFim<DB.empresa.periodoIni){const t=DB.empresa.periodoIni;DB.empresa.periodoIni=DB.empresa.periodoFim;DB.empresa.periodoFim=t;}
+ DB.empresa.inicioFechamento=DB.empresa.periodoIni;
+ salvar("periodo_resumo");renderSemana();aviso("Resumo de "+fmtData(DB.empresa.periodoIni)+" a "+fmtData(DB.empresa.periodoFim)+".");}
+function periodoAtual(){if(DB.empresa.periodoIni&&DB.empresa.periodoFim)return{ini:DB.empresa.periodoIni,fim:DB.empresa.periodoFim,rotulo:"período escolhido",titulo:"Fechamento do período"};
+ const base=DB.empresa.inicioFechamento;
+ if(periodoResumo==="mes"){const[a,m]=semanaAtual.split("-").map(Number);const ini=semanaAtual.slice(0,8)+"01";const fim=new Date(a,m,0).toISOString().slice(0,10);return{ini,fim,rotulo:"mês",titulo:"Fechamento do mês"};}
+ const len=periodoResumo==="quinzena"?14:7;
+ let ini=semanaAtual;
+ if(base){const dif=Math.floor((new Date(semanaAtual+"T12:00")-new Date(base+"T12:00"))/86400000);ini=addDias(base,Math.floor(dif/len)*len);}
+ return{ini,fim:addDias(ini,len-1),rotulo:periodoResumo==="quinzena"?"quinzena":"semana",titulo:periodoResumo==="quinzena"?"Fechamento da quinzena":"Fechamento da semana"};}
+function fechamentoPeriodo(c,ini,fim){const diarias=diariasEntre(c.id,ini,fim);const bruto=brutoPeriodo(c,ini,fim);
+ const vales=valesEntre(c.id,ini,fim);const totalVales=vales.reduce((x,v)=>x+num(v.valor),0);
+ let marmitas=0,faltas=0,descontoMarmita=0;for(let d=ini;d<=fim;d=addDias(d,1)){const mm=marcacao(c.id,d);
+  if(mm&&mm.marmita){marmitas++;descontoMarmita+=mm.marmitaValor!=null?num(mm.marmitaValor):num(DB.empresa.valorMarmita);}if(mm&&mm.tipo==="falta")faltas++;}
+ return{ini,fim,diarias,bruto,vales,totalVales,marmitas,faltas,descontoMarmita,liquido:bruto-totalVales-descontoMarmita};}
+function abrirTela(nome,btn){if(nome==="empresa"&&!ehPatrao()){aviso("A janela Empresa é só do patrão. O encarregado não tem esse acesso.",true);nome="hoje";}document.querySelectorAll(".tela").forEach(t=>t.classList.remove("ativa"));
+ $("tela-"+nome).classList.add("ativa");
+ document.querySelectorAll("nav.abas button").forEach(b=>b.classList.toggle("ativa",b.dataset.tela===nome));
+ if(nome==="hoje")renderHoje();if(nome==="colaboradores")renderColaboradores();
+ if(nome==="semana")renderSemana();if(nome==="empresa")renderEmpresa();if(nome==="planos")renderPlanos();
+ window.scrollTo(0,0);}
+function trocarPapel(p){
+ if(papelTravado()){aplicarPapelNaTela();
+  return aviso(papelVinculo()==="encarregado"?"Você é encarregado nesta empresa. O papel é travado e não pode mudar para patrão.":"Você é o patrão/dono desta empresa. O papel é travado pelo vínculo.",true);}
+ if(p==="patrao"&&!souPatrao()){
+  if(!DB.empresa.pinPatraoHash){
+   const pin=prompt("Crie a senha do patrão (6 números):");
+   if(!pin||!/^\d{6}$/.test(pin)){$("papelUsuario").value="encarregado";return aviso("A senha do patrão precisa ter 6 números.",true);}
+   const pin2=prompt("Repita a senha do patrão:");
+   if(pin2!==pin){$("papelUsuario").value="encarregado";return aviso("As senhas não batem.",true);}
+   DB.empresa.pinPatraoHash=hashPin(pin);aviso("Senha do patrão criada 🔐");
+  }else{
+   const pin=prompt("Senha do patrão (6 números):");
+   if(!pin||hashPin(pin)!==DB.empresa.pinPatraoHash){$("papelUsuario").value="encarregado";return aviso("Senha do patrão errada.",true);}
+  }
+ }
+ DB.papel=p;salvar("papel");aplicarPapelNaTela();renderSemana();renderHoje();
+ aviso(p==="patrao"?"Modo patrão: autoridade total, confirmar pagamento e ver tudo.":"Modo encarregado: lançar as diárias da turma.");}
+function fecharModal(){$("modal").classList.remove("aberto");}
+function abrirModal(html){$("modalFolha").innerHTML=html;$("modal").classList.add("aberto");}
+$("modal").addEventListener("click",e=>{if(e.target.id==="modal")fecharModal();});
+
+/* ===== Hoje ===== */
+function irHoje(){$("dataDia").value=hojeISO();renderHoje();}
+function renderHoje(){const data=$("dataDia").value||hojeISO();$("dataDia").value=data;
+ const parada=DB.paradas[data];
+ $("paradaDia").innerHTML=parada?`<p class="selo parada" style="display:block;text-align:left;margin:0 0 12px">🌧️ Sem produção: ${esc(parada.motivo)}${parada.hora?" das "+esc(parada.hora):""}${parada.horaFim?" às "+esc(parada.horaFim):""}${parada.obs?" — "+esc(parada.obs):""} ${(parada.liberada==="sim"||(!parada.liberada&&!parada.horaFim))?"(turma liberada)":"(turma voltou a trabalhar)"}</p>`:"";
+ const editando=["paradaMotivo","paradaHora","paradaHoraFim","paradaLiberada","paradaObs","prodMetros","prodServico","prodObs"].includes(document.activeElement&&document.activeElement.id);
+ if(!editando){$("paradaMotivo").value=parada?parada.motivo:"";$("paradaHora").value=parada?parada.hora||"":"";$("paradaHoraFim").value=parada?parada.horaFim||"":"";$("paradaLiberada").value=parada?(parada.liberada||(parada.horaFim?"nao":"sim")):"nao";$("paradaObs").value=parada?parada.obs||"":"";
+ const prod=DB.producao[data];
+ $("prodMetros").value=prod?prod.metros:"";$("prodServico").value=prod?prod.servico||"":"";$("prodObs").value=prod?prod.obs||"":"";}
+ $("fotoTurmaBox").innerHTML=DB.fotosTurma[data]?`<img class="foto-turma" src="${DB.fotosTurma[data]}" alt="Foto da turma"><button class="perigo pequeno" style="margin-top:8px" onclick="apagarFotoTurma('${data}')">Apagar foto da turma</button>`:"";
+ if(!ativos().length){$("listaHoje").innerHTML=`<p class="muted">Nenhum colaborador cadastrado ainda. Cadastre o primeiro abaixo.</p>`;return;}
+  $("listaHoje").innerHTML=ativos().map(c=>{const m=marcacao(c.id,data);
+  const selo=parada&&!m?`<span class="selo parada">liberado</span>`
+   :m?`<span class="selo ${TIPOS[m.tipo].classe}">${TIPOS[m.tipo].rotulo}${m.entrada?" · "+esc(m.entrada):""}${m.marmita?" · 🍱":""}</span>`
+   :`<span class="selo">marcar</span>`;
+  return`<div class="pessoa" onclick="abrirMarcacao('${c.id}','${data}')">${avatarHTML(c)}
+   <div><div class="nome">${esc(c.nome)} <span style="color:#0b3d91;font-size:13px">${codigoColab(c)}</span></div><div class="sub">${esc(c.funcao||"Colaborador")} · diária ${moeda(c.diaria)}</div></div>${selo}</div>`;}).join("");}
+function salvarParada(){const data=$("dataDia").value,motivo=$("paradaMotivo").value;
+ if(!motivo){delete DB.paradas[data];registrarExclusao("parada",data);
+  salvar("parada_remover:"+data);aviso("Parada removida.");}
+ else{removerLapide("parada",data);
+  DB.paradas[data]={motivo,hora:$("paradaHora").value,horaFim:$("paradaHoraFim").value,liberada:$("paradaLiberada").value,obs:$("paradaObs").value.trim(),por:autorAtual().autorNome,em:new Date().toISOString()};carimbar(DB.paradas[data]);
+  salvar("parada:"+data);aviso("Dia sem produção registrado: "+motivo);}
+ renderHoje();}
+function salvarProducao(){const data=$("dataDia").value;
+ const metros=num($("prodMetros").value),servico=$("prodServico").value.trim(),obs=$("prodObs").value.trim();
+ if(metros<=0&&!servico&&!obs){delete DB.producao[data];registrarExclusao("producao",data);
+  salvar("producao_remover:"+data);aviso("Produção do dia removida.");return;}
+ removerLapide("producao",data);
+ DB.producao[data]={metros,servico,obs,por:autorAtual().autorNome,em:new Date().toISOString()};carimbar(DB.paradas[data]);
+ salvar("producao:"+data);aviso("Produção do dia salva.");}
+function comprimirFoto(file,cb){const img=new Image();const url=URL.createObjectURL(file);
+ img.onload=()=>{const max=900;const esc2=Math.min(1,max/Math.max(img.width,img.height));
+  const cv=document.createElement("canvas");cv.width=Math.round(img.width*esc2);cv.height=Math.round(img.height*esc2);
+  cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);
+  cb(cv.toDataURL("image/jpeg",.78));};
+ img.onerror=()=>aviso("Não consegui ler essa foto.",true);img.src=url;}
+function comprimirLogo(file,cb){const img=new Image();const url=URL.createObjectURL(file);
+ img.onload=()=>{const max=512;const e=Math.min(1,max/Math.max(img.width,img.height));
+  const cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(img.width*e));cv.height=Math.max(1,Math.round(img.height*e));
+  const ctx=cv.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);
+  cb(cv.toDataURL("image/jpeg",.85));};
+ img.onerror=()=>aviso("Não consegui ler essa logo.",true);img.src=url;}
+function salvarFotoTurma(input){const f=input.files[0];if(!f)return;const data=$("dataDia").value;
+ comprimirFoto(f,d=>{DB.fotosTurma[data]=d;salvar("foto_turma:"+data);renderHoje();aviso("Foto da turma guardada.");});}
+function apagarFotoTurma(data){const foto=DB.fotosTurma[data];if(!foto)return;
+ registrarExclusao("fotoTurma",data+"|"+hashTexto(foto));delete DB.fotosTurma[data];
+ salvar("foto_turma_apagar:"+data);renderHoje();aviso("Foto da turma apagada.");}
+
+/* ===== Marcação ===== */
+let marcAtual=null;
+function abrirMarcacao(colabId,data){const c=DB.colaboradores.find(x=>x.id===colabId);if(!c)return;
+ const m=marcacao(colabId,data)||{tipo:"inteiro",entrada:"07:00",almocoSaida:"11:00",almocoVolta:"13:00",saida:"17:00",marmita:false,motivo:"",atestado:false,justificativa:""};
+ marcAtual={colabId,data,tipo:m.tipo};
+ abrirModal(`<h3 style="color:var(--azul);margin-top:0">${esc(c.nome)} — ${fmtData(data)}</h3>
+ <div class="tipos">${Object.entries(TIPOS).map(([k,t])=>`<button data-tipo="${k}" class="${m.tipo===k?"sel":""}" onclick="selTipo('${k}')">${t.rotulo}</button>`).join("")}</div>
+ <div class="linha" id="linhaManha"><div><label>1️⃣ Entrada (horário certinho)</label><input type="time" id="mEntrada" value="${esc(m.entrada||"")}"></div>
+ <div><label>2️⃣ 🍽️ Saiu pro almoço</label><input type="time" id="mAlmocoSaida" value="${esc(m.almocoSaida||"11:00")}"></div></div>
+ <div class="linha" id="linhaTarde"><div><label>3️⃣ Voltou do almoço</label><input type="time" id="mAlmocoVolta" value="${esc(m.almocoVolta||"13:00")}"></div>
+ <div><label>4️⃣ Saída</label><input type="time" id="mSaida" value="${esc(m.saida||"")}"></div></div>
+ <label><input type="checkbox" id="mMarmita" ${m.marmita?"checked":""} style="width:auto"> 🍱 Pegou marmita</label>
+ <div id="mMarmitaValorBox"><label>🍱 Valor da marmita a descontar (R$) — deixe 0 se a empresa não cobra</label>
+ <input type="number" step="0.01" min="0" id="mMarmitaValor" value="${m.marmitaValor!=null?m.marmitaValor:(DB.empresa.valorMarmita||"")}" placeholder="Ex.: 20,00"></div>
+ <div id="mFaltaBox"><label>Motivo da falta</label><input id="mMotivo" value="${esc(m.motivo||"")}" placeholder="Ex.: problema de saúde">
+ <label><input type="checkbox" id="mAtestado" ${m.atestado?"checked":""} style="width:auto"> Tem atestado</label></div>
+ <div id="mAtrasoBox"><label>Justificativa do atraso</label><input id="mJustificativa" value="${esc(m.justificativa||"")}" placeholder="Ex.: levou as crianças na escola"></div>
+ <div class="linha" style="margin-top:12px">
+  <button class="ouro" onclick="salvarMarcacao()">Salvar marcação</button>
+  <button class="claro" onclick="fecharModal()">Cancelar</button></div>
+ ${marcacao(colabId,data)?`<button class="perigo pequeno" style="margin-top:10px" onclick="apagarMarcacao()">Apagar esta marcação</button>`:""}`);
+ selTipo(m.tipo);}
+function selTipo(t){marcAtual.tipo=t;
+ document.querySelectorAll(".tipos button").forEach(b=>b.classList.toggle("sel",b.dataset.tipo===t));
+ $("mFaltaBox").style.display=t==="falta"?"block":"none";
+ const soTarde=t==="meio_tarde",soManha=t==="meio_manha",semHora=t==="falta"||t==="folga";
+ $("linhaManha").style.display=(soTarde||semHora)?"none":"";
+ $("linhaTarde").style.display=(soManha||semHora)?"none":"";
+ $("mAtrasoBox").style.display=t==="atraso"?"block":"none";}
+function salvarMarcacao(){const{colabId,data,tipo}=marcAtual;const _c=DB.colaboradores.find(x=>x.id===colabId);if(periodoPagoTravado(_c,data))return aviso("Período já pago até "+fmtData(_c.pagoAte)+": marcação travada. Correção só como registro novo fora do período pago.",true);
+ removerLapide("marcacao",colabId+"|"+data);
+ DB.marcacoes[colabId+"|"+data]={tipo,entrada:$("mEntrada").value,almocoSaida:$("mAlmocoSaida").value,almocoVolta:$("mAlmocoVolta").value,saida:$("mSaida").value,
+  marmita:$("mMarmita").checked,marmitaValor:num($("mMarmitaValor").value),motivo:$("mMotivo").value.trim(),atestado:$("mAtestado").checked,
+  justificativa:$("mJustificativa").value.trim(),marcadoPor:autorAtual().autorNome,em:new Date().toISOString()};carimbar(DB.marcacoes[colabId+"|"+data]);
+ salvar("marcacao:"+colabId+"|"+data);fecharModal();renderHoje();
+ if(fichaAtual===colabId)renderFicha(colabId);
+ aviso("Marcação salva: "+TIPOS[tipo].rotulo+".");}
+function apagarMarcacao(){const _c=DB.colaboradores.find(x=>x.id===marcAtual.colabId);if(periodoPagoTravado(_c,marcAtual.data))return aviso("Período já pago: não apaga marcação de período pago.",true);registrarExclusao("marcacao",marcAtual.colabId+"|"+marcAtual.data);
+ delete DB.marcacoes[marcAtual.colabId+"|"+marcAtual.data];
+ salvar("marcacao_remover");fecharModal();renderHoje();if(fichaAtual)renderFicha(fichaAtual);aviso("Marcação apagada.");}
+</script>
+<script>
+/* ===== Colaboradores e ficha individual ===== */
+function renderColaboradores(){
+ const q=(($("buscaColab")||{}).value||"").trim().toLowerCase();
+ const lista=ativos().filter(c=>!q||c.nome.toLowerCase().includes(q)||codigoColab(c).toLowerCase().includes(q));
+ $("listaColaboradores").innerHTML=lista.length?lista.map(c=>{
+  const f=fechamento(c,semanaAtual);
+  return`<div class="pessoa" onclick="renderFicha('${c.id}');document.getElementById('fichaBox').scrollIntoView({behavior:'smooth'})">${avatarHTML(c)}
+   <div><div class="nome">${esc(c.nome)} <span style="color:#0b3d91;font-size:13px">${codigoColab(c)}</span></div><div class="sub">${esc(c.funcao||"Colaborador")} · diária ${moeda(c.diaria)}</div></div>
+   <span class="selo ok">${String(f.diarias).replace(".",",")} diárias<br>${moeda(f.liquido)}</span></div>`;}).join("")
+  :`<p class="muted">${DB.colaboradores.length?"Nenhum colaborador encontrado nessa pesquisa.":"Nenhum colaborador ainda."}</p>`;
+ const arq=arquivados();if(arq.length)$("listaColaboradores").innerHTML+=`<h3 style="margin-top:16px">🗄️ Arquivados (${arq.length})</h3>`+arq.map(c=>`<div class="pessoa" style="opacity:.75"><div><div class="nome">${esc(c.nome)} <span style="color:#0b3d91;font-size:13px">${codigoColab(c)}</span></div><div class="sub">arquivado${c.arquivadoEm?" em "+fmtData(c.arquivadoEm.slice(0,10)):""} · histórico mantido</div></div><button class="claro pequeno" onclick="desarquivarColaborador('${c.id}')">Desarquivar</button> <button class="claro pequeno" onclick="darBaixaArquivado('${c.id}')">Dar baixa</button></div>`).join("");
+ if(fichaAtual&&DB.colaboradores.some(c=>c.id===fichaAtual))renderFicha(fichaAtual);}
+let fotoTemp="";
+function abrirColaborador(id,fotoForcada){const c=DB.colaboradores.find(x=>x.id===id)||{nome:"",cpf:"",endereco:"",telefone:"",pix:"",diaria:"",funcao:"",foto:""};
+ fotoTemp=fotoForcada!==undefined?fotoForcada:(c.foto||"");const funcoesProntas=["Colaborador", "Encarregado", "Mestre de obra", "Pedreiro", "Servente", "Ajudante", "Motorista", "Operador de máquina", "Plantio de grama", "Eletricista", "Encanador", "Pintor", "Carpinteiro", "Armador", "Soldador", "Vigia", "Diarista", "Faxineira", "Doméstica", "Babá", "Cuidadora", "Jardineiro", "Piscineiro", "Cozinheira", "Entregador", "Garçom", "Atendente", "Vendedor", "Porteiro", "Zelador", "Segurança", "Mecânico", "Borracheiro", "Lavador", "Chapeiro", "Auxiliar de cozinha"];const funcaoAtual=c.funcao||"Colaborador";const funcaoOutra=!funcoesProntas.includes(funcaoAtual);
+ abrirModal(`<h3 style="color:var(--azul);margin-top:0">${id?"Editar":"Novo"} colaborador</h3>
+ <div style="text-align:center">${fotoTemp?`<img src="${fotoTemp}" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid var(--dourado)">`:`<div class="avatar" style="width:96px;height:96px;margin:0 auto;font-size:34px">${esc(iniciais(c.nome||"?"))}</div>`}
+ <input type="file" accept="image/*" capture="environment" onchange="fotoColaborador(this,'${id||""}')"></div>
+ <label>Nome completo</label><input id="cNome" value="${esc(c.nome)}">
+ <div class="linha"><div><label>CPF</label><input id="cCpf" inputmode="numeric" value="${esc(c.cpf)}" placeholder="000.000.000-00"></div>
+ <div><label>Função</label><select id="cFuncao" style="width:100%;padding:14px;font-size:17px;border-radius:10px" onchange="document.getElementById('cFuncaoOutra').style.display=this.value==='__outra'?'block':'none'"><option value="Colaborador" ${funcaoAtual==="Colaborador"?"selected":""}>Colaborador</option><option value="Encarregado" ${funcaoAtual==="Encarregado"?"selected":""}>Encarregado</option><option value="Mestre de obra" ${funcaoAtual==="Mestre de obra"?"selected":""}>Mestre de obra</option><option value="Pedreiro" ${funcaoAtual==="Pedreiro"?"selected":""}>Pedreiro</option><option value="Servente" ${funcaoAtual==="Servente"?"selected":""}>Servente</option><option value="Ajudante" ${funcaoAtual==="Ajudante"?"selected":""}>Ajudante</option><option value="Motorista" ${funcaoAtual==="Motorista"?"selected":""}>Motorista</option><option value="Operador de máquina" ${funcaoAtual==="Operador de máquina"?"selected":""}>Operador de máquina</option><option value="Plantio de grama" ${funcaoAtual==="Plantio de grama"?"selected":""}>Plantio de grama</option><option value="Eletricista" ${funcaoAtual==="Eletricista"?"selected":""}>Eletricista</option><option value="Encanador" ${funcaoAtual==="Encanador"?"selected":""}>Encanador</option><option value="Pintor" ${funcaoAtual==="Pintor"?"selected":""}>Pintor</option><option value="Carpinteiro" ${funcaoAtual==="Carpinteiro"?"selected":""}>Carpinteiro</option><option value="Armador" ${funcaoAtual==="Armador"?"selected":""}>Armador</option><option value="Soldador" ${funcaoAtual==="Soldador"?"selected":""}>Soldador</option><option value="Vigia" ${funcaoAtual==="Vigia"?"selected":""}>Vigia</option><option value="Diarista" ${funcaoAtual==="Diarista"?"selected":""}>Diarista</option><option value="Faxineira" ${funcaoAtual==="Faxineira"?"selected":""}>Faxineira</option><option value="Doméstica" ${funcaoAtual==="Doméstica"?"selected":""}>Doméstica</option><option value="Babá" ${funcaoAtual==="Babá"?"selected":""}>Babá</option><option value="Cuidadora" ${funcaoAtual==="Cuidadora"?"selected":""}>Cuidadora</option><option value="Jardineiro" ${funcaoAtual==="Jardineiro"?"selected":""}>Jardineiro</option><option value="Piscineiro" ${funcaoAtual==="Piscineiro"?"selected":""}>Piscineiro</option><option value="Cozinheira" ${funcaoAtual==="Cozinheira"?"selected":""}>Cozinheira</option><option value="Entregador" ${funcaoAtual==="Entregador"?"selected":""}>Entregador</option><option value="Garçom" ${funcaoAtual==="Garçom"?"selected":""}>Garçom</option><option value="Atendente" ${funcaoAtual==="Atendente"?"selected":""}>Atendente</option><option value="Vendedor" ${funcaoAtual==="Vendedor"?"selected":""}>Vendedor</option><option value="Porteiro" ${funcaoAtual==="Porteiro"?"selected":""}>Porteiro</option><option value="Zelador" ${funcaoAtual==="Zelador"?"selected":""}>Zelador</option><option value="Segurança" ${funcaoAtual==="Segurança"?"selected":""}>Segurança</option><option value="Mecânico" ${funcaoAtual==="Mecânico"?"selected":""}>Mecânico</option><option value="Borracheiro" ${funcaoAtual==="Borracheiro"?"selected":""}>Borracheiro</option><option value="Lavador" ${funcaoAtual==="Lavador"?"selected":""}>Lavador</option><option value="Chapeiro" ${funcaoAtual==="Chapeiro"?"selected":""}>Chapeiro</option><option value="Auxiliar de cozinha" ${funcaoAtual==="Auxiliar de cozinha"?"selected":""}>Auxiliar de cozinha</option><option value="__outra" ${funcaoOutra?"selected":""}>Outra (escrever)</option></select><input id="cFuncaoOutra" value="${esc(funcaoOutra?c.funcao:"")}" placeholder="Escreva a função" style="display:${funcaoOutra?"block":"none"};margin-top:8px"></div></div>
+ <label>Endereço</label><input id="cEndereco" value="${esc(c.endereco)}">
+ <div class="linha"><div><label>Telefone / WhatsApp</label><input id="cTelefone" inputmode="tel" value="${esc(c.telefone)}" placeholder="(67) 99999-9999"></div>
+ <div><label>Chave Pix</label><input id="cPix" value="${esc(c.pix)}"></div></div>
+ <label>Valor da diária (R$)</label><input id="cDiaria" type="number" step="0.01" min="0" value="${esc(c.diaria)}" placeholder="150">
+ <div class="linha"><button class="ouro" onclick="salvarColaborador('${id||""}')">Salvar</button>
+ <button class="claro" onclick="fecharModal()">Cancelar</button></div>
+ ${id?`<button class="perigo pequeno" style="margin-top:10px" onclick="apagarColaborador('${id}')">Arquivar colaborador (mantém histórico)</button>`:""}`);}
+function fotoColaborador(input,id){const f=input.files[0];if(!f)return;
+ const digitado={cNome:$("cNome").value,cCpf:$("cCpf").value,cFuncao:$("cFuncao").value,cFuncaoOutra:$("cFuncaoOutra").value,
+  cEndereco:$("cEndereco").value,cTelefone:$("cTelefone").value,cPix:$("cPix").value,cDiaria:$("cDiaria").value};
+ comprimirFoto(f,d=>{abrirColaborador(id||undefined,d);
+  Object.entries(digitado).forEach(([k,v])=>{if($(k))$(k).value=v;});
+  if($("cFuncaoOutra"))$("cFuncaoOutra").style.display=digitado.cFuncao==="__outra"?"block":"none";
+  aviso("Foto escolhida. Aperte Salvar para guardar.");});}
+function salvarColaborador(id){const nome=$("cNome").value.trim();
+ if(!nome)return aviso("Escreva o nome do colaborador.",true);
+ if(!id&&ativos().length>=limiteColaboradores()){conviteUpgrade();return;}
+ const dados={nome,cpf:$("cCpf").value.trim(),endereco:$("cEndereco").value.trim(),
+  telefone:$("cTelefone").value.trim(),pix:$("cPix").value.trim(),
+  diaria:num($("cDiaria").value),funcao:($("cFuncao").value==="__outra"?$("cFuncaoOutra").value.trim():$("cFuncao").value),foto:fotoTemp};
+ if(id){const c=DB.colaboradores.find(x=>x.id===id);if(!c)return;
+  if(num(c.diaria)!==dados.diaria){
+   let desde=hojeISO();const ult=ultimoDiaMarcado(id);
+   if(ult&&addDias(ult,1)>desde)desde=addDias(ult,1);
+   if(c.pagoAte&&addDias(c.pagoAte,1)>desde)desde=addDias(c.pagoAte,1);
+   c.diariaHistorico=(c.diariaHistorico&&c.diariaHistorico.length)?c.diariaHistorico:[{desde:"0001-01-01",valor:num(c.diaria)}];
+   c.diariaHistorico.push(Object.assign({desde,valor:dados.diaria},autorAtual()));
+   c.diariaDesde=desde;
+   aviso("Diária nova "+moeda(dados.diaria)+" vale só pra frente, a partir de "+fmtData(desde)+". Dias já marcados não mudam.");}
+  Object.assign(c,dados);carimbar(c);salvar("colaborador_editar:"+id);}
+ else{const novo=carimbar({id:uid(),...dados,diariaDesde:hojeISO(),diariaHistorico:[{desde:hojeISO(),valor:dados.diaria}]});DB.colaboradores.push(novo);codigoColab(novo);id=novo.id;salvar("colaborador_novo:"+id);}
+ fecharModal();fichaAtual=id;renderColaboradores();renderHoje();aviso("Colaborador salvo: "+nome+" ("+codigoColab(DB.colaboradores.find(c=>c.id===id))+")");}
+function apagarColaborador(id){return arquivarColaborador(id);}
+function arquivarColaborador(id){const c=DB.colaboradores.find(x=>x.id===id);if(!c||c.arquivado)return;
+ if(!confirm("Arquivar "+c.nome+"? Ele sai da turma do dia, mas marcações, vales pendentes e histórico ficam guardados. Dá pra desarquivar depois."))return;
+ c.arquivado=true;c.arquivadoEm=new Date().toISOString();carimbar(c);
+ salvar("colaborador_arquivar:"+id);fecharModal();fichaAtual=null;renderColaboradores();renderHoje();aviso(c.nome+" arquivado. Histórico e pendências mantidos.");}
+function desarquivarColaborador(id){const c=DB.colaboradores.find(x=>x.id===id);if(!c)return;
+ c.arquivado=false;c.baixado=false;delete c.arquivadoEm;delete c.baixaEm;carimbar(c);salvar("colaborador_desarquivar:"+id);
+ renderColaboradores();renderHoje();aviso(c.nome+" voltou para a turma.");}
+function darBaixaArquivado(id){const c=DB.colaboradores.find(x=>x.id===id);if(!c||!c.arquivado)return;
+ const per=periodoAtual();
+ if(!podeDarBaixa(c,per.ini,per.fim,fechamentoPeriodo))
+  return aviso("Ainda nao da pra dar baixa em "+c.nome+": tem pendencia no resumo. A baixa so depois que o patrao confirmar e aparecer pago no aplicativo.",true);
+ c.baixado=true;c.baixaEm=new Date().toISOString();carimbar(c);
+ salvar("colaborador_baixa:"+id);renderColaboradores();renderHoje();renderSemana();
+ aviso(c.nome+": baixa registrada. Historico mantido.");}
+
+
+function calendarioHTML(id,ref){
+ const[a,m]=ref.split("-").map(Number);
+ const primeiro=new Date(a,m-1,1),ultimo=new Date(a,m,0).getDate();
+ const vazios=(primeiro.getDay()+6)%7;
+ const nomes=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+ let cel="";
+ for(let i=0;i<vazios;i++)cel+="<div></div>";
+ for(let d=1;d<=ultimo;d++){
+  const data=a+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+  const mk=marcacao(id,data);
+  let cor="#eef1f6",txt="#5a6a80";
+  if(mk){const v=TIPOS[mk.tipo].valor;
+   if(mk.tipo==="falta"){cor="#f8d7d7";txt="#8c1d1d";}else if(mk.tipo==="folga"){cor="#b9c6d6";txt="#24344d";}
+   else if(v>=1){cor="#1e9e5a";txt="#fff";}
+   else if(v>0){cor="#f2c94c";txt="#5a4300";}}
+  const colab=DB.colaboradores.find(x=>x.id===id);const pago=colab&&colab.pagoAte&&data<=colab.pagoAte&&mk;
+  cel+=`<div onclick="abrirMarcacao('${id}','${data}')" style="background:${cor};color:${txt};border-radius:8px;padding:8px 0;text-align:center;font-weight:700;cursor:pointer;${pago?"outline:3px solid #0b3d91;outline-offset:-3px":""}">${d}${pago?" ✓":""}</div>`;}
+ return `<h3>📅 Calendário — ${nomes[m-1]} de ${a}</h3>
+ <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:12px;text-align:center;opacity:.7">
+ <div>SEG</div><div>TER</div><div>QUA</div><div>QUI</div><div>SEX</div><div>SÁB</div><div>DOM</div></div>
+ <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:4px 0 6px">${cel}</div>
+ <p class="muted" style="font-size:13px">🟩 dia inteiro · 🟨 meio período · 🟥 falta · ⬜ folga/fim de semana · ✓ com borda azul = já pago · toque num dia para marcar ou ver.</p>`;}
+function voltarLista(){fichaAtual=null;document.getElementById("listaBox").style.display="";document.getElementById("fichaBox").style.display="none";window.scrollTo({top:0,behavior:"smooth"});}
+function renderFicha(id,semRolar){const jaEstava=fichaAtual===id;fichaAtual=id;document.getElementById("listaBox").style.display="none";document.getElementById("fichaBox").style.display="";if(!semRolar&&!jaEstava)window.scrollTo({top:0,behavior:"smooth"});const c=DB.colaboradores.find(x=>x.id===id);if(!c)return;
+ const ini=semanaAtual,f=fechamento(c,ini);
+ const dias=Array.from({length:7},(_,i)=>{const data=addDias(ini,i);const m=marcacao(id,data);const parada=DB.paradas[data];
+  const desc=m?TIPOS[m.tipo].rotulo+(m.tipo==="falta"||m.tipo==="folga"?"":m.tipo==="meio_tarde"?" · voltou "+esc(m.almocoVolta||m.entrada||"")+" · saída "+esc(m.saida||""):m.tipo==="meio_manha"?" · "+esc(m.entrada||"")+" · saiu almoço "+esc(m.almocoSaida||""):(m.entrada?" · "+esc(m.entrada)+(m.almocoSaida?" · almoço "+esc(m.almocoSaida)+(m.almocoVolta?"–"+esc(m.almocoVolta):""):"")+(m.saida?" · saída "+esc(m.saida):""):""))
+    +(m.motivo?" · "+esc(m.motivo)+(m.atestado?" (atestado)":" (sem atestado)"):"")
+    +(m.tipo==="atraso"&&m.justificativa?" · "+esc(m.justificativa):"")+(m.marmita?" · 🍱 marmita":"")+(horasDoDia(m)?" · ⏱️ "+fmtHoras(horasDoDia(m)):"")+(fmtAutor(m)?" · ✍️ "+esc(fmtAutor(m)):"")
+   :parada?"Sem produção — "+esc(parada.motivo):"Sem marcação";
+  return`<div class="dia" onclick="abrirMarcacao('${id}','${data}')">
+   <div class="data"><small>${DIAS[i].slice(0,3).toUpperCase()}</small>${data.slice(8)}/${data.slice(5,7)}</div>
+   <div><b>${desc}</b></div>
+   <span class="selo ${m?TIPOS[m.tipo].classe:parada?"parada":""}">${m?String(TIPOS[m.tipo].valor).replace(".",",")+" diária":parada?"liberado":"marcar"}</span></div>`;}).join("");
+ const recibos=Object.entries(DB.recibos).filter(([k])=>k.startsWith(id+"|"));
+ $("fichaBox").innerHTML=`<button class="claro" style="width:100%;margin-bottom:10px" onclick="voltarLista()">◀ Voltar para a lista</button><div class="card">
+  <div class="pessoa" style="cursor:default">${avatarHTML(c)}
+   <div><div class="nome" style="font-size:19px">${esc(c.nome)} <span style="color:#0b3d91;font-size:14px">${codigoColab(c)}</span></div>
+   <div class="sub">${esc(c.funcao||"Colaborador")} · diária ${moeda(c.diaria)}</div>
+   <div class="sub">${c.cpf?"CPF "+esc(c.cpf)+" · ":""}${esc(c.telefone||"")}${c.pix?" · Pix "+esc(c.pix):""}</div>
+   <div class="sub">${esc(c.endereco||"")}</div></div>
+   <button class="claro pequeno" onclick="abrirColaborador('${id}')">Editar</button>
+   <button class="perigo pequeno" onclick="arquivarColaborador('${id}')">🗄️ Arquivar</button></div>
+  <div class="linha" style="margin-bottom:10px">
+   <button class="claro pequeno" onclick="mudarSemana(-1)">◀ Semana anterior</button>
+   <div style="text-align:center;font-weight:700;align-self:center">${fmtData(ini)} a ${fmtData(f.fim)}</div>
+   <button class="claro pequeno" onclick="mudarSemana(1)">Próxima ▶</button></div>
+  ${calendarioHTML(id,ini)}
+  ${dias}
+  <div class="resumo"><b>Resumo das diárias — semana</b><div class="nums" style="margin-top:8px">
+   <div class="num"><span>Horas trabalhadas</span><b>${fmtHoras(horasEntre(id,ini,f.fim))}</b></div><div class="num"><span>Total de diárias</span><b>${String(f.diarias).replace(".",",")}</b></div>
+   <div class="num"><span>Faltas</span><b>${f.faltas}</b></div>
+   <div class="num"><span>🍱 Marmitas</span><b>${f.marmitas}${f.descontoMarmita?" (− "+moeda(f.descontoMarmita)+")":""}</b></div>
+   <div class="num"><span>Vale</span><b>${moeda(f.totalVales)}</b></div>
+   <div class="num"><span>A receber</span><b>${moeda(f.liquido)}</b></div></div>
+   <div style="font-size:13px;opacity:.9">${String(f.diarias).replace(".",",")} diária(s) = ${moeda(f.bruto)}${c.diariaHistorico&&c.diariaHistorico.length?" (diária por data; atual "+moeda(c.diaria)+(c.diariaDesde?" desde "+fmtData(c.diariaDesde):"")+")":""}${f.totalVales?" − "+moeda(f.totalVales)+" de vale":""}${f.descontoMarmita?" − "+moeda(f.descontoMarmita)+" de marmita":""}</div></div>
+  ${(()=>{const mes=ini.slice(0,7);let dMes=0,hMes=0,mMes=0,descMes=0;
+   Object.entries(DB.marcacoes).forEach(([k,m])=>{const[ci,data]=k.split("|");
+    if(ci===id&&data.startsWith(mes)){dMes+=TIPOS[m.tipo]?TIPOS[m.tipo].valor:0;hMes+=horasDoDia(m);if(m.marmita){mMes++;descMes+=m.marmitaValor!=null?num(m.marmitaValor):num(DB.empresa.valorMarmita);}}});
+   const vMes=DB.vales.filter(v=>(v.colabId===id||v.colaboradorId===id)&&v.data.startsWith(mes)).reduce((a,v)=>a+v.valor,0);
+   const nomesMes=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+   return `<div class="resumo" style="margin-top:10px"><b>Resumo das diárias — mês de ${nomesMes[+mes.slice(5,7)-1]}</b><div class="nums" style="margin-top:8px">
+   <div class="num"><span>Horas no mês</span><b>${fmtHoras(hMes)}</b></div><div class="num"><span>Diárias no mês</span><b>${String(dMes).replace(".",",")}</b></div>
+   <div class="num"><span>🍱 Marmitas no mês</span><b>${mMes}${descMes?" (− "+moeda(descMes)+")":""}</b></div><div class="num"><span>Vale no mês</span><b>${moeda(vMes)}</b></div>
+   <div class="num"><span>Total do mês</span><b>${moeda(brutoPeriodo(c,mes+"-01",mes+"-31")-vMes-descMes)}</b></div></div>
+   <div style="font-size:13px;opacity:.9">${String(dMes).replace(".",",")} = ${moeda(brutoPeriodo(c,mes+"-01",mes+"-31"))}${vMes?" − "+moeda(vMes)+" de vale":""}${descMes?" − "+moeda(descMes)+" de marmita":""}</div></div>`;})()}
+  ${(()=>{if(typeof comissaoAberta==="undefined"||!comissaoAberta||!DB.comissao||!DB.comissao.itens)return "";
+   const cod=codigoColab(c);
+   const dele=DB.comissao.itens.filter(it=>(it.quem||"").includes("("+cod+")")||(it.quem||"").toLowerCase()===c.nome.toLowerCase());
+   const sem=dele.filter(it=>it.data>=ini&&it.data<=f.fim);
+   const mes=ini.slice(0,7);const doMes=dele.filter(it=>it.data.startsWith(mes));
+   const totSem=sem.reduce((a,it)=>a+num(it.valor),0),totMes=doMes.reduce((a,it)=>a+num(it.valor),0);
+   return `<div class="resumo" style="margin-top:10px"><b>💰 Comissão dele (${cod})</b>
+   ${dele.length?dele.map(it=>`<p style="margin:6px 0">${fmtData(it.data)} — <b>${moeda(it.valor)}</b> ${esc(it.descricao||"")}</p>`).join(""):`<p style="margin:6px 0;opacity:.9">Nenhuma comissão lançada para ele.</p>`}
+   <div class="nums" style="margin-top:8px"><div class="num"><span>Comissão na semana</span><b>${moeda(totSem)}</b></div>
+   <div class="num"><span>Comissão no mês</span><b>${moeda(totMes)}</b></div>
+   <div class="num"><span>A receber + comissão (semana)</span><b>${moeda(f.liquido+totSem)}</b></div></div></div>`;})()}
+  <h3>💵 Vales da semana</h3>
+  ${f.vales.length?f.vales.map(v=>`<p>${fmtData(v.data)} — <b>${moeda(v.valor)}</b> ${esc(v.obs||"")}
+    <span class="muted">${esc(fmtAutor(v))}</span> <button class="perigo pequeno" onclick="apagarVale('${v.id}')">apagar</button></p>`).join(""):`<p class="muted">Nenhum vale nesta semana.</p>`}
+  <div class="linha"><div><label>Data do vale</label><input type="date" id="valeData" value="${hojeISO()}"></div>
+   <div><label>Valor (R$)</label><input type="number" step="0.01" min="0" id="valeValor"></div>
+   <div><label>Observação</label><input id="valeObs"></div></div>
+  <button onclick="salvarVale('${id}')" style="width:100%">Registrar vale (desconta no fechamento)</button>
+  <div class="linha" style="margin-top:14px">
+   ${ehPatrao()?`<button class="ouro" onclick="abrirRecibo('${id}')">🧾 Gerar recibo</button>`:""}
+   ${ehPatrao()?`<button class="verde" onclick="confirmarPagoColab('${id}')">✅ Confirmar pagamento dele</button>`:""}</div>
+  ${c.pagoAte?`<p class="muted">Pago até ${fmtData(c.pagoAte)} — contam só as diárias depois dessa data.</p>`:""}
+  ${(()=>{const pgs=(DB.pagamentos||[]).filter(p=>p.colabId===id);return pgs.length?`<h3 style="margin-top:16px">✅ Pagamentos (leitura)</h3>`+pgs.map(p=>`<p>${fmtData(p.ini)} a ${fmtData(p.fim)} — <b>${moeda(p.valor)}</b> <span class="muted">pago em ${fmtData(p.data)}${fmtAutor(p)?" · "+esc(fmtAutor(p)):""}</span></p>`).join(""):"";})()}
+  ${ehPatrao()&&recibos.length?`<h3 style="margin-top:16px">Recibos guardados</h3>`+recibos.map(([k,r])=>
+   `<p>${esc(r.numero)} — ${fmtData(r.ini)} a ${fmtData(r.fim)} — <b>${moeda(r.liquido)}</b>
+    ${(r.fotosAssinadas&&r.fotosAssinadas.length)?r.fotosAssinadas.map(f=>`<br><img class="foto-turma" src="${f.foto}" alt="Recibo assinado"><br><span class="muted">📸 ${fmtData(f.data||r.emitidoEm)}</span>`).join(""):(r.fotoAssinado?`<br><img class="foto-turma" src="${r.fotoAssinado}" alt="Recibo assinado">`:`<span class="muted">(sem foto do assinado)</span>`)}</p>`).join(""):""}
+ </div>`;}
+function salvarVale(colabId){const valor=num($("valeValor").value);const _c=DB.colaboradores.find(x=>x.id===colabId);const _data=$("valeData").value||hojeISO();if(periodoPagoTravado(_c,_data))return aviso("Período já pago até "+fmtData(_c.pagoAte)+": vale retroativo travado (pagaria duas vezes). Lance com data fora do período pago.",true);
+ if(valor<=0)return aviso("Escreva o valor do vale.",true);
+ DB.vales.push(carimbar({id:uid(),colabId,data:_data,valor,obs:$("valeObs").value.trim(),por:autorAtual().autorNome}));
+ salvar("vale:"+colabId);renderFicha(colabId);aviso("Vale de "+moeda(valor)+" registrado.");}
+function apagarVale(id){registrarExclusao("vale",id);DB.vales=DB.vales.filter(v=>v.id!==id);salvar("vale_apagar");renderFicha(fichaAtual);aviso("Vale apagado.");}
+function textoFicha(c){const f=fechamento(c,semanaAtual);
+ return`*${DB.empresa.nome||"Marca Ponto"}*\n${c.nome} — semana de ${fmtData(f.ini)} a ${fmtData(f.fim)}\n`+
+ `Diárias: ${String(f.diarias).replace(".",",")} diária(s) = ${moeda(f.bruto)}${c.diariaHistorico&&c.diariaHistorico.length?" (diária por data; atual "+moeda(c.diaria)+(c.diariaDesde?" desde "+fmtData(c.diariaDesde):"")+")":""}\n`+
+ (f.totalVales?`Vale: − ${moeda(f.totalVales)}\n`:"")+`*A receber: ${moeda(f.liquido)}*`;}
+function whatsFicha(id){const c=DB.colaboradores.find(x=>x.id===id);
+ abrirWhats(c.telefone,textoFicha(c));}
+function abrirWhats(telefone,texto){const tel=String(telefone||"").replace(/\D/g,"");
+ const numero=tel?(tel.startsWith("55")?tel:"55"+tel):"";
+ if(!numero&&window.AndroidShare&&window.AndroidShare.compartilharTexto){
+  window.AndroidShare.compartilharTexto(texto);return;}
+ const url="https://wa.me/"+numero+"?text="+encodeURIComponent(texto);
+ if(window.AndroidShare)location.href=url;else window.open(url,"_blank");}
+
+/* ===== Recibo ===== */
+function abrirRecibo(id){if(!exigirPatrao("gerar recibo"))return;const c=DB.colaboradores.find(x=>x.id===id);const per=periodoAtual();const iniC=iniDoColab(c,per.ini);const f=fechamentoPeriodo(c,iniC,per.fim);
+ const coms=(DB.comissao&&DB.comissao.itens?DB.comissao.itens:[]).filter(it=>it.data>=iniC&&it.data<=per.fim&&((it.quem||"").includes("("+codigoColab(c)+")")||(it.quem||"").toLowerCase()===c.nome.toLowerCase()));
+ const comissao=coms.reduce((x,it)=>x+num(it.valor),0);
+ const chave=id+"|"+f.ini+"|"+f.fim;let r=DB.recibos[chave];
+ if(!r||r.liquido!==f.liquido+comissao){if(!r)DB.seqRecibo++;r={numero:r?r.numero:"Nº "+String(DB.seqRecibo).padStart(6,"0"),ini:f.ini,fim:f.fim,
+  diarias:f.diarias,diaria:num(c.diaria),bruto:f.bruto,totalVales:f.totalVales,descontoMarmita:f.descontoMarmita,comissao,liquido:f.liquido+comissao,formaPagamento:(r&&r.formaPagamento)||"Pix",
+  marcadoPor:DB.empresa.encarregado||"Encarregado",emitidoEm:hojeISO(),fotoAssinado:""};
+  DB.recibos[chave]=r;salvar("recibo:"+chave);}
+ const htmlRecibo=reciboHTML(c,r);
+ abrirModal(`<label>Forma de pagamento</label><select onchange="formaPagamentoRecibo('${id}',this.value)">
+  ${["Pix","Dinheiro","Transferência bancária","Cheque"].map(o=>`<option ${((r.formaPagamento||"Pix")===o)?"selected":""}>${o}</option>`).join("")}</select>
+ ${htmlRecibo}
+ <div class="linha" style="margin-top:14px">
+  <button class="verde" onclick="pdfRecibo('${id}')">📄 Enviar PDF (WhatsApp)</button>
+  <button class="ouro" onclick="imprimirRecibo('${id}')">🖨️ Imprimir p/ assinar</button></div>
+ <h3 style="color:var(--azul)">📸 Foto do recibo assinado</h3>
+ <p class="muted">Depois que o colaborador assinar, fotografe e guarde aqui na ficha dele.</p>
+ <input type="file" accept="image/*" capture="environment" onchange="fotoRecibo(this,'${id}')">
+ ${(r.fotosAssinadas||(r.fotoAssinado?[{foto:r.fotoAssinado,data:r.emitidoEm}]:[])).map((f,i)=>`<div><img class="foto-turma" src="${f.foto}" alt="Recibo assinado"><p class="muted">📸 ${fmtData(f.data||r.emitidoEm)} <button class="claro" onclick="apagarFotoRecibo('${id}',${i})">Apagar esta foto</button></p></div>`).join("")}
+ <button class="claro" style="width:100%;margin-top:10px" onclick="fecharModal();renderFicha('${id}')">Fechar</button>`);}
+
+function valorExtenso(v){const u=["zero","um","dois","três","quatro","cinco","seis","sete","oito","nove","dez","onze","doze","treze","quatorze","quinze","dezesseis","dezessete","dezoito","dezenove"];
+ const d=["","","vinte","trinta","quarenta","cinquenta","sessenta","setenta","oitenta","noventa"];
+ const c=["","cento","duzentos","trezentos","quatrocentos","quinhentos","seiscentos","setecentos","oitocentos","novecentos"];
+ function ate999(n){if(n===0)return"";if(n===100)return"cem";let r="";const ce=Math.floor(n/100),re=n%100;
+  if(ce)r+=c[ce];if(re){if(r)r+=" e ";if(re<20)r+=u[re];else{r+=d[Math.floor(re/10)];if(re%10)r+=" e "+u[re%10];}}return r;}
+ function inteiro(n){if(n===0)return"zero";let r="";const mi=Math.floor(n/1000000),mil=Math.floor(n%1000000/1000),re=n%1000;
+  if(mi)r+=ate999(mi)+(mi===1?" milhão":" milhões");if(mil){if(r)r+=(re?" ":" e ");r+=(mil===1?"mil":ate999(mil)+" mil");}
+  if(re){if(r)r+=(re<100||re%100===0?" e ":" ");r+=ate999(re);}return r;}
+ const reais=Math.floor(Math.round(v*100)/100),cent=Math.round(v*100)%100;
+ let r=inteiro(reais)+(reais===1?" real":" reais");
+ if(cent)r+=" e "+inteiro(cent)+(cent===1?" centavo":" centavos");return r;}
+function chaveReciboAtual(id){const c=DB.colaboradores.find(x=>x.id===id);const per=periodoAtual();return id+"|"+(c?iniDoColab(c,per.ini):per.ini)+"|"+per.fim;}
+function formaPagamentoRecibo(id,forma){const r=DB.recibos[chaveReciboAtual(id)];if(r){r.formaPagamento=forma;salvar("recibo_forma:"+id);abrirRecibo(id);}}
+function reciboHTML(c,r){return`<div class="recibo" id="reciboDoc">
+ ${marcaDaguaHTML()}
+ ${logoCabecalhoHTML("Recibo de pagamento")}
+ <h3>🧾 Recibo de pagamento ${esc(r.numero)}</h3>
+ <p><b>Empresa:</b> ${esc(DB.empresa.nome||"—")}${DB.empresa.documento?" — CPF/CNPJ "+esc(DB.empresa.documento):""}<br>
+ <b>Responsável:</b> ${esc(DB.empresa.responsavel||"—")}<br>
+ <b>Encarregado que marcou as diárias:</b> ${esc(r.marcadoPor)}</p>
+ <p>Eu, <b>${esc(c.nome)}</b>${c.cpf?", CPF "+esc(c.cpf):""}${c.funcao?", "+esc(c.funcao):""},
+ <b>recebi de</b> ${esc(DB.empresa.nome||"a empresa")}${DB.empresa.documento?" (CPF/CNPJ "+esc(DB.empresa.documento)+")":""}
+ a importância de <b>${moeda(r.liquido)} (${valorExtenso(r.liquido)})</b>, paga via <b>${esc(r.formaPagamento||"Pix")}</b>,
+ referente a <b>${String(r.diarias).replace(".",",")} diárias × ${moeda(r.diaria)} = ${moeda(r.bruto)}</b>
+ ${r.totalVales?`, descontado vale de ${moeda(r.totalVales)}`:""}${r.descontoMarmita?`, descontada marmita de ${moeda(r.descontoMarmita)}`:""},
+ pelos serviços prestados no período de ${fmtData(r.ini)} a ${fmtData(r.fim)}.</p>
+ <p>Declaro que <b>conferi as diárias e o valor, que o pagamento está certo e dou quitação do período acima</b>.</p>
+ <p><b>Colaborador:</b> ${esc(c.nome)}${c.cpf?" — CPF "+esc(c.cpf):""}<br>
+ <b>Local e data:</b> ${DB.empresa.cidade?esc(DB.empresa.cidade)+", ":""}${fmtData(r.emitidoEm)}</p>
+ <div class="assinatura">${esc(c.nome)}<br>Assinatura de quem recebeu e conferiu</div></div>`;}
+function textoRecibo(c,r){return`*Recibo de pagamento ${r.numero}*\nEmpresa: ${DB.empresa.nome||"—"}\n`+
+ `Encarregado que marcou: ${r.marcadoPor}\nColaborador: ${c.nome}${c.cpf?" — CPF "+c.cpf:""}\n`+
+ `Período: ${fmtData(r.ini)} a ${fmtData(r.fim)}\n${String(r.diarias).replace(".",",")} diárias × ${moeda(r.diaria)} = ${moeda(r.bruto)}\n`+
+ (r.totalVales?`Vale: − ${moeda(r.totalVales)}\n`:"")+`*Recebido: ${moeda(r.liquido)}*\n`+
+ `Conferi as diárias e o valor, e o pagamento está certo.`;}
+
+async function pdfReciboBlob(c,r){
+ const linhas=[
+  "Recibo de pagamento "+r.numero,"",
+  "Empresa: "+(DB.empresa.nome||"-")+(DB.empresa.documento?" - CPF/CNPJ "+DB.empresa.documento:""),
+  "Responsavel: "+(DB.empresa.responsavel||"-"),
+  "Encarregado que marcou as diarias: "+r.marcadoPor,"",
+  "Eu, "+c.nome+(c.cpf?", CPF "+c.cpf:"")+(c.funcao?", "+c.funcao:"")+",",
+  "recebi de "+(DB.empresa.nome||"a empresa")+" a importancia de "+moeda(r.liquido),
+  "("+valorExtenso(r.liquido)+"), paga via "+(r.formaPagamento||"Pix")+",",
+  "referente a "+String(r.diarias).replace(".",",")+" diarias x "+moeda(r.diaria)+" = "+moeda(r.bruto)+
+   (r.totalVales?", descontado vale de "+moeda(r.totalVales):"")+
+   (r.descontoMarmita?", descontada marmita de "+moeda(r.descontoMarmita):"")+",",
+  "pelos servicos prestados no periodo de "+fmtData(r.ini)+" a "+fmtData(r.fim)+".","",
+  "Declaro que conferi as diarias e o valor, que o pagamento esta",
+  "certo e dou quitacao do periodo acima.","",
+  "Colaborador: "+c.nome+(c.cpf?" - CPF "+c.cpf:""),
+  "Local e data: "+(DB.empresa.cidade?DB.empresa.cidade+", ":"")+fmtData(r.emitidoEm),"","","",
+  "___________________________________",
+  c.nome,
+  "Assinatura de quem recebeu e conferiu"];
+ const escPdf=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+  .replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
+ let logoBytes=null,logoW=0,logoH=0,marcaBytes=null;
+ let conteudo="";
+ if(marcaBytes){const mw=460,mh=Math.round(460*logoH/logoW);
+  conteudo+="q "+mw+" "+mh+" 0 0 "+Math.round((595-mw)/2)+" "+Math.round(800-mh)+" cm /Im2 Do Q\n";}
+ if(logoBytes)conteudo+="q 120 "+Math.round(120*logoH/logoW)+" 0 0 56 "+(800-Math.round(120*logoH/logoW))+" cm /Im1 Do Q\n";
+ conteudo+="0 0 0 rg BT /F1 13 Tf 56 780 Td 16 TL ";
+ linhas.forEach((l,i)=>{conteudo+=(i?"T* ":"")+"("+escPdf(l)+") Tj ";});
+ conteudo+="ET";
+ const objs=[
+  "<< /Type /Catalog /Pages 2 0 R >>",
+  "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+  "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> /XObject << /Im1 6 0 R /Im2 7 0 R >> >> >>",
+  "<< /Length "+conteudo.length+" >>\nstream\n"+conteudo+"\nendstream",
+  "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"];
+ const partes=[];let tamanho=0;const pos=[];
+ const push=x=>{const b=typeof x==="string"?new TextEncoder().encode(x):x;
+  partes.push(b);tamanho+=b.length;};
+ push("%PDF-1.4\n");
+ objs.forEach((o,i)=>{pos.push(tamanho);push((i+1)+" 0 obj\n"+o+"\nendobj\n");});
+ if(logoBytes){pos.push(tamanho);
+  push("6 0 obj\n<< /Type /XObject /Subtype /Image /Width "+logoW+" /Height "+logoH+
+   " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+logoBytes.length+" >>\nstream\n");
+  push(logoBytes);push("\nendstream\nendobj\n");
+  pos.push(tamanho);
+  push("7 0 obj\n<< /Type /XObject /Subtype /Image /Width "+logoW+" /Height "+logoH+
+   " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+marcaBytes.length+" >>\nstream\n");
+  push(marcaBytes);push("\nendstream\nendobj\n");}
+ const total=objs.length+(logoBytes?2:0),xref=tamanho;
+ let fim="xref\n0 "+(total+1)+"\n0000000000 65535 f \n";
+ pos.forEach(x=>{fim+=String(x).padStart(10,"0")+" 00000 n \n";});
+ fim+="trailer << /Size "+(total+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+ push(fim);
+ return new Blob(partes,{type:"application/pdf"});}
+async function pdfRecibo(id){try{
+ const c=DB.colaboradores.find(x=>x.id===id);
+ const r=DB.recibos[id+"|"+periodoAtual().ini+"|"+periodoAtual().fim];
+ if(!r){aviso("Gere o recibo primeiro.",true);return;}
+ aviso("Gerando o PDF do recibo…");
+ const blob=await pdfReciboBlob(c,r);
+ const nome="recibo-"+c.nome.replace(/\s+/g,"-").toLowerCase()+".pdf";
+ if(window.AndroidShare&&AndroidShare.compartilharPdf){
+  const b64=await new Promise((res,rej)=>{const fr=new FileReader();
+   fr.onload=()=>res(String(fr.result).split(",")[1]);fr.onerror=rej;fr.readAsDataURL(blob);});
+  AndroidShare.compartilharPdf(nome,b64);aviso("Escolha o WhatsApp para enviar o PDF.");return;}
+ const arquivo=new File([blob],nome,{type:"application/pdf"});
+ if(navigator.canShare&&navigator.canShare({files:[arquivo]})){
+  try{await navigator.share({files:[arquivo],title:"Recibo "+c.nome});
+   aviso("PDF pronto para enviar.");return;}catch(e){
+   if(e&&e.name==="AbortError")return;}}
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download=nome;
+ document.body.appendChild(a);a.click();a.remove();
+ aviso("PDF do recibo baixado. Anexe no WhatsApp.");
+ setTimeout(()=>window.open(url,"_blank"),600);
+ }catch(e){aviso("Não consegui gerar o PDF: "+(e&&e.message||e),true);}}
+function whatsRecibo(id){const c=DB.colaboradores.find(x=>x.id===id);
+ const r=DB.recibos[id+"|"+periodoAtual().ini+"|"+periodoAtual().fim];abrirWhats(c.telefone,textoRecibo(c,r));}
+function imprimirRecibo(id){const c=DB.colaboradores.find(x=>x.id===id);
+ const r=DB.recibos[id+"|"+periodoAtual().ini+"|"+periodoAtual().fim];
+ $("areaImpressao").innerHTML=reciboHTML(c,r);
+ if(window.AndroidPrint)AndroidPrint.imprimir();else window.print();}
+function fotoRecibo(input,id){const f=input.files[0];if(!f)return;
+ comprimirFoto(f,d=>{const r=DB.recibos[chaveReciboAtual(id)];if(!r)return aviso("Abra o recibo de novo para guardar a foto.",true);
+  if(!r.fotosAssinadas)r.fotosAssinadas=r.fotoAssinado?[{foto:r.fotoAssinado,data:r.emitidoEm}]:[];
+  r.fotosAssinadas.push({foto:d,data:hojeISO()});r.fotoAssinado=d;
+  salvar("recibo_foto:"+id);aviso("Foto do recibo assinado guardada na ficha.");abrirRecibo(id);});}
+function apagarFotoRecibo(id,i){const r=DB.recibos[chaveReciboAtual(id)];if(!r)return;
+ if(!r.fotosAssinadas)r.fotosAssinadas=r.fotoAssinado?[{foto:r.fotoAssinado,data:r.emitidoEm}]:[];
+ r.fotosAssinadas.splice(i,1);r.fotoAssinado=r.fotosAssinadas.length?r.fotosAssinadas[r.fotosAssinadas.length-1].foto:"";
+ salvar("recibo_foto_apagar:"+id);abrirRecibo(id);}
+</script>
+<script>
+/* ===== Semana, fechamento e resumo da obra ===== */
+function mudarSemana(n){if(periodoResumo==="mes"){const[a,m]=semanaAtual.split("-").map(Number);const d=new Date(a,m-1+n,1);semanaAtual=segundaDe(d.toISOString().slice(0,10));}
+ else semanaAtual=addDias(semanaAtual,(periodoResumo==="quinzena"?14:7)*n);
+ if($("tela-semana").classList.contains("ativa"))renderSemana();
+ if($("tela-colaboradores").classList.contains("ativa"))renderColaboradores();}
+function renderSemana(){const per=periodoAtual(),ini=per.ini,fim=per.fim;
+ $("tituloFechamento").textContent="🧾 "+per.titulo;
+ ["semana","quinzena","mes"].forEach(x=>{const b=$("per"+x[0].toUpperCase()+x.slice(1));if(b){b.style.background=x===periodoResumo?"#0b3d91":"";b.style.color=x===periodoResumo?"#fff":"";}});
+ $("rotuloSemana").textContent=fmtData(ini)+" a "+fmtData(fim);const _if=$("inicioFechamentoResumo");if(_if)_if.value=ini;const _ff=$("fimFechamentoResumo");if(_ff)_ff.value=fim;
+ let totDiarias=0,totLiquido=0,totVales=0,totMarmitas=0;
+ const pendArq=pendenciasArquivados(ini,fim,fechamentoPeriodo);
+ const totArq=pendArq.reduce((a,x)=>a+x.f.liquido,0);
+ const linhas=ativos().map(c=>{const f=fechamentoPeriodo(c,iniDoColab(c,ini),fim);
+  totDiarias+=f.diarias;totLiquido+=f.liquido;totVales+=f.totalVales;const diasM=[];for(let d=ini;d<=fim;d=addDias(d,1)){const m=DB.marcacoes[c.id+"|"+d];if(m&&m.marmita)diasM.push(fmtData(d).slice(0,5));}totMarmitas+=diasM.length;
+  return`<tr><td><b>${esc(c.nome)}</b><br><span class="muted">${esc(c.funcao||"")}</span></td>
+   <td>${String(f.diarias).replace(".",",")}</td><td>⏱️ ${fmtHoras(horasEntre(c.id,ini,fim))}</td><td>${moeda(f.bruto)}</td>
+   <td>${f.totalVales?"− "+moeda(f.totalVales):"—"}</td><td>${diasM.length?"🍱 "+diasM.length:"—"}</td><td><b>${moeda(f.liquido)}</b></td>
+   <td>${ehPatrao()?`<button class="ouro pequeno" onclick="fichaAtual='${c.id}';abrirRecibo('${c.id}')">Recibo</button>`:""}</td></tr>`;}).join("");
+ $("fechamentoBox").innerHTML=`<div class="resumo"><b>Totais do período (${per.rotulo})</b><div class="nums" style="margin-top:8px">
+   <div class="num"><span>Colaboradores</span><b>${ativos().length}</b></div>
+   <div class="num"><span>Diárias</span><b>${String(totDiarias).replace(".",",")}</b></div>
+   <div class="num"><span>Vales</span><b>${moeda(totVales)}</b></div>
+   <div class="num"><span>Marmitas</span><b>🍱 ${totMarmitas}</b></div><div class="num"><span>Total a pagar</span><b>${moeda(totLiquido+totArq)}</b></div></div>
+   ${pendArq.length?`<p style="margin:8px 0 0">🗄️ Inclui pendência de arquivado(s): <b>${moeda(totArq)}</b> — fica no resumo até o patrão confirmar o pagamento.</p>`:""}</div>
+  <div class="card">${ativos().length?`<div style="overflow:auto"><table>
+   <tr><th>Colaborador</th><th>Diárias</th><th>Horas</th><th>Bruto</th><th>Vale</th><th>Marmita</th><th>A receber</th><th></th></tr>${linhas}</table></div>`
+   :`<p class="muted">Cadastre colaboradores para fechar a semana.</p>`}
+   ${pendArq.length?`<h3 style="margin-top:16px">🗄️ Pendências de arquivados (fora da turma, ainda a pagar)</h3>`+pendArq.map(x=>`<p><b>${esc(x.c.nome)}</b> ${codigoColab(x.c)} — ${String(x.f.diarias).replace(".",",")} diária(s) de ${fmtData(x.ini)} a ${fmtData(x.fim)} — <b>${moeda(x.f.liquido)}</b> ${ehPatrao()?`<button class="verde pequeno" onclick="confirmarPagoColab('${x.c.id}')">✅ Confirmar pagamento dele</button>`:`<span class="muted">aguardando o patrão confirmar o pagamento; a baixa só depois que aparecer pago</span>`}</p>`).join(""):""}
+   ${ehPatrao()?`<button class="verde" style="margin-top:12px" onclick="confirmarPago()">✅ Confirmar pagamento deste período</button><p class="muted">Só o patrão confirma. Depois de pago, o resumo conta só as diárias novas, dali pra frente.</p>`:`<p class="muted" style="margin-top:12px">A confirmação de pagamento é feita pelo patrão.</p>`}
+   ${DB.empresa.pagoAte?`<p class="muted">Pago até ${fmtData(DB.empresa.pagoAte)}.</p>`:""}</div>`;
+ renderGastos();$("resumoObra").value=gerarResumo(ini,fim,totDiarias+pendArq.reduce((a,x)=>a+x.f.diarias,0),totLiquido+totArq);
+ $("resumoLogoBox").innerHTML=logoCabecalhoHTML("Resumo da obra — "+per.rotulo+" de "+fmtData(ini)+" a "+fmtData(fim));
+ $("resumoMarcaDagua").src=logoEmpresa()||"logo.png";}
+function comissaoColab(c,ini,fim){return (DB.comissao&&DB.comissao.itens?DB.comissao.itens:[]).filter(it=>it.data>=ini&&it.data<=fim&&((it.quem||"").includes("("+codigoColab(c)+")")||(it.quem||"").toLowerCase()===c.nome.toLowerCase())).reduce((a,it)=>a+num(it.valor),0);}
+function iniDoColab(c,ini){return c.pagoAte&&addDias(c.pagoAte,1)>ini?addDias(c.pagoAte,1):ini;}
+function confirmarPagoColab(id){if(!exigirPatrao("confirmar pagamento"))return;const c=DB.colaboradores.find(x=>x.id===id);const per=periodoAtual();
+ if(c.pagoAte&&c.pagoAte>=per.fim)return aviso(c.nome+" já está pago até "+fmtData(c.pagoAte)+". Nada foi registrado de novo.",true);
+ if(!confirm("Confirmar que "+c.nome+" foi PAGO até "+fmtData(per.fim)+"?\n\nDepois disso contam só as diárias novas dele."))return;
+ const iniP=c.arquivado?inicioPendencia(c,per.ini):iniDoColab(c,per.ini);
+ const f=fechamentoPeriodo(c,iniP,per.fim);
+ DB.pagamentos=DB.pagamentos||[];
+ const valorPago=f.liquido+comissaoColab(c,iniP,per.fim);
+ if(f.diarias>0||valorPago!==0)DB.pagamentos.push(carimbar({id:uid(),colabId:id,nome:c.nome,ini:iniP,fim:per.fim,diarias:f.diarias,valor:valorPago,data:hojeISO()}));
+ c.pagoAte=per.fim;salvar("pago_colab:"+id);renderFicha(id);renderSemana();aviso(c.nome+" pago até "+fmtData(per.fim)+" ✅");}
+function confirmarPago(){if(!exigirPatrao("confirmar pagamento"))return;const per=periodoAtual();
+ if(DB.empresa.pagoAte&&DB.empresa.pagoAte>=per.fim)return aviso("Esse período já foi confirmado pago até "+fmtData(DB.empresa.pagoAte)+". Nada foi registrado de novo.",true);
+ if(!confirm("Confirmar que o período de "+fmtData(per.ini)+" a "+fmtData(per.fim)+" foi PAGO?\n\nDepois disso o resumo conta só as diárias novas."))return;
+ DB.pagamentos=DB.pagamentos||[];
+ const _pendArq=pendenciasArquivados(per.ini,per.fim,fechamentoPeriodo);
+ [...ativos(),..._pendArq.map(x=>x.c)].forEach(c=>{if(c.pagoAte&&c.pagoAte>=per.fim)return;
+  const iniP=c.arquivado?inicioPendencia(c,per.ini):iniDoColab(c,per.ini);
+  const f=fechamentoPeriodo(c,iniP,per.fim);
+  const valorPago=f.liquido+comissaoColab(c,iniP,per.fim);
+  if(f.diarias>0||valorPago!==0)DB.pagamentos.push(carimbar({id:uid(),colabId:c.id,nome:c.nome,ini:iniP,fim:per.fim,diarias:f.diarias,valor:valorPago,data:hojeISO()}));
+  c.pagoAte=per.fim;});
+ DB.empresa.pagoAte=per.fim;const prox=addDias(per.fim,1);
+ DB.empresa.periodoIni=prox;
+ if(DB.empresa.pagamentoTurma==="mes"){const[a,m]=prox.split("-").map(Number);const ultimo=new Date(a,m,0).getDate();DB.empresa.periodoFim=a+"-"+String(m).padStart(2,"0")+"-"+String(ultimo).padStart(2,"0");}
+ else{const len=DB.empresa.pagamentoTurma==="semana"?7:14;DB.empresa.periodoFim=addDias(prox,len-1);}DB.empresa.inicioFechamento=prox;
+ salvar("confirmar_pago");renderSemana();aviso("Pagamento confirmado. Novo período a partir de "+fmtData(prox)+".");}
+function imprimirResumo(){$("areaImpressao").innerHTML=
+ `<div class="documento-marca" style="font-family:system-ui,Arial,sans-serif;padding:8px;border:0">${marcaDaguaHTML()}${logoCabecalhoHTML("Resumo da obra")}
+ <pre style="white-space:pre-wrap;font:inherit;font-size:15px;line-height:1.5">${esc($("resumoObra").value)}</pre></div>`;
+ if(window.AndroidPrint)AndroidPrint.imprimir();else window.print();}
+
+function gastosSemana(ini){const fim=addDias(ini,6);
+ return (DB.gastos||[]).filter(g=>g.data>=ini&&g.data<=fim);}
+function renderGastos(){const ini=segundaDe(hojeISO()),gs=(DB.gastos||[]).slice().sort((a,b)=>b.data.localeCompare(a.data));
+ const tot=gs.reduce((s,g)=>s+num(g.valor),0);
+ $("listaGastos").innerHTML=gs.length?gs.map(g=>
+  `<p>${fmtData(g.data)} — <b>${esc(g.tipo)}</b>${g.qtd?" — "+g.qtd+" × "+moeda(g.valorUnit||g.valor/g.qtd):""} — <b>${moeda(g.valor)}</b>${g.obs?" — "+esc(g.obs):""} <span class="muted">(${esc(fmtAutor(g)||g.por||"Encarregado")})</span>
+   <button class="perigo pequeno" onclick="apagarGasto('${g.id}')">apagar</button></p>`).join("")+
+  `<p><b>Total de gastos: ${moeda(tot)}</b></p>`
+  :`<p class="muted">Nenhum gasto lançado.</p>`;
+ if(!$("gastoData").value)$("gastoData").value=hojeISO();
+ $("gastoQuemInfo").textContent="Este gasto será registrado como gasto do "+(ehPatrao()?"patrão":"encarregado")+".";}
+function calcGasto(){const q=num($("gastoQtd").value),v=num($("gastoValor").value);
+ $("gastoTotalCalc").textContent=(q>1&&v>0)?"Total: "+q+" × "+moeda(v)+" = "+moeda(q*v):"";}
+function salvarGasto(){const qtd=num($("gastoQtd").value)||1;const valor=num($("gastoValor").value)*qtd;
+ if(valor<=0)return aviso("Escreva o valor do gasto.",true);
+ DB.gastos=DB.gastos||[];
+ DB.gastos.push(carimbar({id:uid(),data:$("gastoData").value||hojeISO(),tipo:$("gastoTipo").value,
+  valor,valorUnit:num($("gastoValor").value),qtd:qtd>1?qtd:null,obs:$("gastoObs").value.trim(),por:autorAtual().autorNome}));
+ salvar("gasto");$("gastoValor").value="";$("gastoQtd").value="";$("gastoObs").value="";calcGasto();
+ renderSemana();aviso("Gasto registrado.");}
+function apagarGasto(id){registrarExclusao("gasto",id);
+ DB.gastos=(DB.gastos||[]).filter(g=>g.id!==id);
+ salvar("gasto_apagar");renderSemana();}
+function gerarResumo(ini,fim,totDiarias,totLiquido){
+ const L=[];L.push("*RESUMO DA OBRA — "+(DB.empresa.nome||"Marca Ponto")+"*");
+ L.push((periodoResumo==="mes"?"Mês":periodoResumo==="quinzena"?"Quinzena":"Semana")+" de "+fmtData(ini)+" a "+fmtData(fim));
+ if(DB.empresa.responsavel)L.push("Responsável: "+DB.empresa.responsavel);
+ if(DB.empresa.encarregado)L.push("Encarregado: "+DB.empresa.encarregado);
+ L.push("");
+ let metros=0;
+ for(let data=ini;data<=fim;data=addDias(data,1)){const parada=DB.paradas[data];const prod=DB.producao[data];
+  const presentes=DB.colaboradores.filter(c=>{const m=marcacao(c.id,data);return m&&TIPOS[m.tipo].valor>0;}).length;
+  const faltas=DB.colaboradores.filter(c=>{const m=marcacao(c.id,data);return m&&m.tipo==="falta";}).length;
+  if(prod)metros+=num(prod.metros);
+  let linha=fmtData(data)+": ";
+  if(parada)linha+="sem produção ("+parada.motivo+(parada.hora?", das "+parada.hora:"")+(parada.horaFim?" às "+parada.horaFim:"")+(parada.obs?" — "+parada.obs:"")+") — "+((parada.liberada==="sim"||(!parada.liberada&&!parada.horaFim))?"turma liberada":"turma voltou a trabalhar");
+  else linha+=presentes+" colaborador(es) trabalhando"+(faltas?", "+faltas+" falta(s)":"");
+  if(prod&&num(prod.metros))linha+=" · produção "+num(prod.metros).toLocaleString("pt-BR")+" m"+(prod.servico?" ("+prod.servico+")":"");
+  L.push(linha);}
+ L.push("");
+ if(metros)L.push("Produção total do período: "+metros.toLocaleString("pt-BR")+" m");const gs=(DB.gastos||[]).filter(g=>g.data>=ini&&g.data<=fim);if(gs.length){L.push("");L.push("*GASTOS DO PERÍODO:*");
+ ["Encarregado","Patrão"].forEach(quem=>{const sub=gs.filter(g=>quem==="Patrão"?g.por==="Patrão":g.por!=="Patrão");
+  if(!sub.length)return;L.push("");L.push("💸 Gastos do "+quem.toLowerCase()+":");
+  sub.forEach(g=>L.push("- "+fmtData(g.data)+" "+g.tipo+(g.qtd?" — "+g.qtd+" × "+moeda(g.valorUnit||g.valor/g.qtd):"")+": "+moeda(g.valor)+(g.obs?" ("+g.obs+")":"")));
+  L.push("Total do "+quem.toLowerCase()+": "+moeda(sub.reduce((s,g)=>s+num(g.valor),0)));});
+ L.push("");L.push("*Total geral de gastos: "+moeda(gs.reduce((s,g)=>s+num(g.valor),0))+"*");}
+ const coms=(typeof comissaoAberta!=="undefined"&&comissaoAberta&&DB.comissao&&DB.comissao.itens)?DB.comissao.itens.filter(it=>it.data>=ini&&it.data<=fim):[];
+ if(coms.length){L.push("");L.push("💰 Comissões do período:");coms.forEach(it=>L.push("- "+fmtData(it.data)+": "+moeda(it.valor)+(it.quem?" para "+it.quem:"")+(it.descricao?" ("+it.descricao+")":"")));
+  L.push("Total de comissões: "+moeda(coms.reduce((a,it)=>a+num(it.valor),0)));}
+ L.push("Diárias do período: "+String(totDiarias).replace(".",","));
+ const totMar=DB.colaboradores.reduce((t,c)=>t+fechamentoPeriodo(c,ini,fim).marmitas,0);
+ const totDescMar=DB.colaboradores.reduce((t,c)=>t+fechamentoPeriodo(c,ini,fim).descontoMarmita,0);
+ L.push("🍱 Marmitas do período: "+totMar+" marmita(s) no total da turma"+(totDescMar?" (desconto total de "+moeda(totDescMar)+")":""));
+ L.push("*Total a pagar à turma (pendente): "+moeda(totLiquido)+"*");
+ const _pendArq=pendenciasArquivados(ini,fim,fechamentoPeriodo);
+ if(_pendArq.length){L.push("");L.push("*PENDENCIAS DE ARQUIVADOS (fora da turma, ja incluidas no total acima; baixa so depois que o patrao confirmar e aparecer pago):*");
+  _pendArq.forEach(x=>L.push("🗄️ "+x.c.nome+" ("+codigoColab(x.c)+"): "+String(x.f.diarias).replace(".",",")+" diaria(s) de "+fmtData(x.ini)+" a "+fmtData(x.fim)+" — "+moeda(x.f.liquido)));}
+ const pagos=(DB.pagamentos||[]).filter(pg=>pg.fim>=ini&&pg.ini<=fim);
+ if(pagos.length){L.push("");L.push("*JÁ PAGO NO PERÍODO (histórico, não soma de novo):*");
+  pagos.forEach(pg=>L.push("✅ "+pg.nome+": "+fmtData(pg.ini)+" a "+fmtData(pg.fim)+" — "+String(pg.diarias).replace(".",",")+" diária(s) — "+moeda(pg.valor)+" (pago em "+fmtData(pg.data)+")"));
+  L.push("*Total já pago: "+moeda(pagos.reduce((a,pg)=>a+pg.valor,0))+"*");}
+ if(coms.length)L.push("*Total geral (turma + comissões): "+moeda(totLiquido+coms.reduce((a,it)=>a+num(it.valor),0))+"*");
+ L.push("");L.push("Colaboradores:");
+ L.push("");L.push("*DETALHE DE CADA COLABORADOR — pra onde foi o dinheiro:*");
+ DB.colaboradores.forEach(c=>{const f=fechamentoPeriodo(c,ini,fim);
+  L.push("");L.push("👷 "+c.nome+" ("+codigoColab(c)+")"+(c.funcao?" — "+c.funcao:"")+(c.arquivado?" (arquivado — fora da turma)":""));
+  L.push("   Diária: "+moeda(c.diaria)+" × "+String(f.diarias).replace(".",",")+" diárias = "+moeda(f.bruto)+" (bruto)");
+  L.push("   ⏱️ Horas trabalhadas: "+fmtHoras(horasEntre(c.id,ini,fim)));
+  const diasTrab=[],faltasD=[],folgasD=[];for(let data=ini;data<=fim;data=addDias(data,1)){const m=marcacao(c.id,data);if(!m)continue;
+   if(m.tipo==="falta")faltasD.push(fmtData(data)+(m.motivo?" ("+m.motivo+(m.atestado?", com atestado":"")+")":""));
+   else if(m.tipo==="folga")folgasD.push(fmtData(data));
+   else diasTrab.push(fmtData(data).slice(0,5)+(TIPOS[m.tipo].valor===0.5?" (meio período)":""));}
+  if(diasTrab.length)L.push("   Dias trabalhados: "+diasTrab.join(", "));
+  if(faltasD.length)L.push("   ❌ Faltas: "+faltasD.join(", "));
+  if(folgasD.length)L.push("   Folgas: "+folgasD.join(", "));
+  const mar=[];for(let data=ini;data<=fim;data=addDias(data,1)){const m=marcacao(c.id,data);
+   if(m&&m.marmita)mar.push(fmtData(data));}
+  L.push("   🍱 Marmitas: "+(mar.length?mar.length+" marmita(s)"+(f.descontoMarmita?" — desconto de "+moeda(f.descontoMarmita):" — sem desconto"):"não pegou marmita"));
+  if(f.vales.length){L.push("   💵 Vales (descontados):");f.vales.forEach(v=>L.push("      - "+fmtData(v.data)+": "+moeda(v.valor)+(v.obs?" ("+v.obs+")":"")));}
+  const comDele=(DB.comissao&&DB.comissao.itens?DB.comissao.itens:[]).filter(it=>it.data>=ini&&it.data<=fim&&((it.quem||"").includes("("+codigoColab(c)+")")||(it.quem||"").toLowerCase()===c.nome.toLowerCase()));
+  const totComDele=comDele.reduce((a,it)=>a+num(it.valor),0);
+  if(comDele.length){L.push("   💰 Comissão:");comDele.forEach(it=>L.push("      - "+fmtData(it.data)+": "+moeda(it.valor)+(it.descricao?" ("+it.descricao+")":"")));}
+  L.push("   Conta: "+moeda(f.bruto)+(f.totalVales?" − "+moeda(f.totalVales)+" de vale":"")+(f.descontoMarmita?" − "+moeda(f.descontoMarmita)+" de marmita":"")+(totComDele?" + "+moeda(totComDele)+" de comissão":""));
+  L.push("   *A receber: "+moeda(f.liquido+totComDele)+"*");});
+ L.push("");L.push("*RESUMO GERAL DE MARMITAS:*");
+ DB.colaboradores.forEach(c=>{const f=fechamentoPeriodo(c,ini,fim);
+  L.push("- "+c.nome+": "+(f.marmitas?f.marmitas+" marmita(s)":"não pegou marmita")+(f.descontoMarmita?" (desconto de "+moeda(f.descontoMarmita)+")":""));});
+ L.push("*Total de marmitas da turma: "+totMar+" marmita(s)*"+(totDescMar?" — desconto total de "+moeda(totDescMar):""));
+ return L.join("\n");}
+function copiarResumo(){const t=$("resumoObra").value;
+ if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>aviso("Resumo copiado! Cole no WhatsApp do patrão/engenheiro."));
+ else{$("resumoObra").select();document.execCommand("copy");aviso("Resumo copiado!");}}
+function whatsResumo(){abrirWhats("",$("resumoObra").value);}
+
+/* ===== Empresa, Muse, comissão, backup ===== */
+function renderEmpresa(){if(!ehPatrao()){aviso("A janela Empresa é só do patrão.",true);return;}$("empNome").value=DB.empresa.nome||"";
+ $("empResponsavel").value=DB.empresa.responsavel||"";
+ $("empEncarregado").value=DB.empresa.encarregado||"";$("empMarmita").value=DB.empresa.valorMarmita||"";
+ $("empDocumento").value=DB.empresa.documento||"";$("empCidade").value=DB.empresa.cidade||"";$("empPagamentoTurma").value=DB.empresa.pagamentoTurma||"semana";$("empInicioFechamento").value=DB.empresa.inicioFechamento||"";
+ $("papelUsuario").value=DB.papel||"encarregado";
+ $("linkAppTexto").textContent=(location.origin+location.pathname).replace(/^https?:\/\//,"");
+ renderLogoEmpresa();atualizarTopo();
+ $("syncInfo").textContent="📴 Funciona sem internet neste aparelho. Alterações aguardando sincronizar com a nuvem: "+DB.syncQueue.length+".";
+ renderComissao();}
+function salvarEmpresa(){if(!exigirPatrao("mudar os dados da empresa"))return;
+ if(DB.empresa.pinPatraoHash&&DB.papel!=="patrao"&&!souPatrao()){
+  const pin=prompt("Senha do patrão para mudar os dados da empresa:");
+  if(!pin||hashPin(pin)!==DB.empresa.pinPatraoHash)return aviso("Senha do patrão errada. Nada foi mudado.",true);}
+ const novoPin=$("empPinPatrao").value.trim();
+ if(novoPin){
+  if(!/^\d{6}$/.test(novoPin))return aviso("A senha do patrão precisa ter 6 números.",true);
+  DB.empresa.pinPatraoHash=hashPin(novoPin);$("empPinPatrao").value="";}
+ DB.empresa=Object.assign({},DB.empresa,{nome:$("empNome").value.trim(),
+ responsavel:$("empResponsavel").value.trim(),encarregado:$("empEncarregado").value.trim(),valorMarmita:num($("empMarmita").value),
+ documento:$("empDocumento").value.trim(),cidade:$("empCidade").value.trim(),pagamentoTurma:$("empPagamentoTurma").value,inicioFechamento:$("empInicioFechamento").value});periodoResumo=DB.empresa.pagamentoTurma;
+ carimbar(DB.empresa);salvar("empresa");atualizarTopo();renderLogoEmpresa();aviso("Empresa salva.");}
+function renderLogoEmpresa(){const box=$("logoEmpresaBox");if(!box)return;
+ if(!planoPago()){box.innerHTML=`<div class="campo-bloqueado">
+   <div style="font-size:34px">🔒</div>
+   <p style="margin:6px 0"><b>Logo da empresa é recurso dos planos pagos</b></p>
+   <p class="muted">Assine o Essencial, o Profissional ou o Empresa para colocar a logo da sua empresa no aplicativo e como marca d'água no recibo e no resumo da obra. No Grátis, a marca d'água é a do Marca Ponto.</p>
+   <button class="ouro" onclick="abrirTela('planos')">⭐ Ver planos e assinar</button></div>`;return;}
+ const logo=DB.empresa.logo||"";
+ box.innerHTML=`<div style="text-align:center">
+  ${logo?`<img class="logo-empresa-preview" src="${logo}" alt="Logo da empresa">`
+        :`<img class="logo-empresa-preview" src="logo.png" alt="Marca Ponto">`}
+  <p class="muted">${logo?"Esta é a logo da sua empresa no topo do aplicativo e como marca d'água suave no recibo e no resumo da obra."
+                         :"Envie a logo da sua empresa: ela aparece no topo do aplicativo e como marca d'água suave no recibo e no resumo da obra."}</p>
+  <label style="display:block;text-align:left">Enviar logo da galeria</label>
+  <input type="file" id="logoEmpresaInput" accept="image/*" onchange="salvarLogoEmpresa(this)">
+  ${logo?`<button class="perigo pequeno" onclick="removerLogoEmpresa()">Remover logo</button>`:""}
+ </div>`;}
+function salvarLogoEmpresa(input){const f=input.files&&input.files[0];if(!f)return;
+ if(!planoPago()){aviso("Logo da empresa é recurso dos planos pagos.",true);renderLogoEmpresa();return;}
+ comprimirLogo(f,d=>{removerLapide("logoEmpresa","logo");DB.empresa.logo=d;DB.empresa.logoEm=new Date().toISOString();salvar("empresa_logo");
+  atualizarTopo();renderLogoEmpresa();aviso("Logo da empresa salva! 🖼️");});}
+function removerLogoEmpresa(){registrarExclusao("logoEmpresa","logo");DB.empresa.logo="";salvar("empresa_logo_remover");
+ atualizarTopo();renderLogoEmpresa();aviso("Logo removida. Voltou a logo do Marca Ponto.");}
+function copiarLinkApp(){const link=location.origin+location.pathname;
+ if(navigator.clipboard)navigator.clipboard.writeText(link).then(()=>aviso("Link copiado! Cole na conversa com a sua Muse. 🤖"));
+ else aviso("Link do aplicativo: "+link);}
+let comissaoAberta=true;
+async function comissaoEnviar(){const s=nuvemSessao();if(!s||!s.token)return;
+ try{await nuvemFetch(NUVEM_URL+"/rest/v1/rpc/mp_gravar_comissao",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({p_empresa:donoDados(),p_dados:DB.comissao})});}catch(e){}}
+async function comissaoPuxar(){const s=nuvemSessao();if(!s||!s.token)return;
+ try{const r=await nuvemFetch(NUVEM_URL+"/rest/v1/rpc/mp_ler_comissao",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({p_empresa:donoDados()})});
+  const todas=await r.json();
+  const linhas=Array.isArray(todas)?todas.filter(x=>x.criado_por===s.uid):[];
+  if(Array.isArray(linhas)&&linhas[0]&&linhas[0].dados){const nuvem=Object.assign({pinHash:"",itens:[]},linhas[0].dados);
+   const locais=(DB.comissao&&DB.comissao.itens)||[];const ids=new Set((nuvem.itens||[]).map(i=>i.id));
+   const faltando=locais.filter(i=>!ids.has(i.id));
+   DB.comissao={pinHash:nuvem.pinHash||(DB.comissao&&DB.comissao.pinHash)||"",itens:(nuvem.itens||[]).concat(faltando)};
+   const qtdAntes=DB.comissao.itens.length;aplicarExcluidos(DB);
+   localStorage.setItem(CHAVE,JSON.stringify(DB));if($("comissaoBox"))renderComissao();
+   if(faltando.length||DB.comissao.itens.length!==qtdAntes)comissaoEnviar();}
+  else if(DB.comissao&&(DB.comissao.pinHash||(DB.comissao.itens||[]).length))comissaoEnviar();
+ }catch(e){}}
+function hashPin(pin){let h=0;for(const ch of pin)h=(h*31+ch.charCodeAt(0))>>>0;return String(h);}
+function renderComissao(){const box=$("comissaoBox");comissaoAberta=true;
+ const ini=semanaAtual;let totDiarias=0,totLiquido=0,metros=0;
+ DB.colaboradores.forEach(c=>{const f=fechamentoPeriodo(c,ini,fim);totDiarias+=f.diarias;totLiquido+=f.liquido;});
+ for(let i=0;i<7;i++){const p=DB.producao[addDias(ini,i)];if(p)metros+=num(p.metros);}
+ box.innerHTML=`<p class="muted">Semana de ${fmtData(ini)}: ${String(totDiarias).replace(".",",")} diárias · folha ${moeda(totLiquido)} · produção ${metros.toLocaleString("pt-BR")} m</p>
+ ${DB.comissao.itens.length?DB.comissao.itens.map(it=>`<p>${fmtData(it.data)} — <b>${moeda(it.valor)}</b>${it.quem?" para <b>"+esc(it.quem)+"</b>":""} ${esc(it.descricao||"")}
+  <button class="perigo pequeno" onclick="apagarComissao('${it.id}')">apagar</button></p>`).join(""):`<p class="muted">Nenhuma comissão lançada.</p>`}
+ <div class="linha"><div><label>Data</label><input type="date" id="comData" value="${hojeISO()}"></div>
+ <div><label>Valor (R$)</label><input type="number" step="0.01" min="0" id="comValor"></div></div>
+ <label>Quem recebe a comissão (pesquise por nome ou ID)</label><input id="comQuem" list="listaQuemComissao" placeholder="🔎 Nome ou ID, ex.: Fernando ou MP-0001"><datalist id="listaQuemComissao">${DB.empresa.encarregado?`<option value="${esc(DB.empresa.encarregado)} (encarregado)"></option>`:""}${DB.colaboradores.map(c=>`<option value="${esc(c.nome)} (${codigoColab(c)})"></option>`).join("")}</datalist>
+ <label>Descrição</label><input id="comDesc" placeholder="Ex.: comissão sobre a metragem da semana">
+ <div class="linha"><button class="ouro" onclick="salvarComissao()">Lançar comissão</button>
+ </div>`;}
+function abrirComissao(){const pin=$("pinComissao").value.trim();
+ if(pin.length<4)return aviso("PIN com pelo menos 4 números.",true);
+ if(!DB.comissao.pinHash){DB.comissao.pinHash=hashPin(pin);salvar("comissao_pin");comissaoEnviar();}
+ else if(DB.comissao.pinHash!==hashPin(pin))return aviso("PIN errado.",true);
+ comissaoAberta=true;renderComissao();renderSemana();if(fichaAtual)renderFicha(fichaAtual,true);aviso("Área da comissão aberta. Ela entra no resumo.");}
+function salvarComissao(){const valor=num($("comValor").value);
+ if(valor<=0)return aviso("Escreva o valor da comissão.",true);
+ let quem=$("comQuem").value.trim();
+ const achado=DB.colaboradores.find(c=>quem.toLowerCase()===codigoColab(c).toLowerCase()||quem.toLowerCase()===c.nome.toLowerCase());
+ if(achado)quem=achado.nome+" ("+codigoColab(achado)+")";
+ if(!quem)return aviso("Escreva quem recebe a comissão (nome ou ID).",true);
+ DB.comissao.itens.push({id:uid(),data:$("comData").value||hojeISO(),valor,quem,descricao:$("comDesc").value.trim()});
+ salvar("comissao");comissaoEnviar();renderComissao();aviso("Comissão lançada.");}
+function apagarComissao(id){registrarExclusao("comissao",id);DB.comissao.itens=DB.comissao.itens.filter(i=>i.id!==id);salvar("comissao_apagar");comissaoEnviar();renderComissao();}
+function exportarBackup(){if(!exigirPatrao("exportar backup"))return;const copia=JSON.parse(JSON.stringify(DB));
+ if(copia.conta){delete copia.conta.senha;delete copia.conta.hash;delete copia.conta.salt;}
+ const blob=new Blob([JSON.stringify(copia,null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download="marca-ponto-backup-"+hojeISO()+".json";a.click();aviso("Backup exportado.");}
+function importarBackup(input){if(!exigirPatrao("importar backup"))return;const f=input.files[0];if(!f)return;
+ f.text().then(t=>{try{const d=JSON.parse(t);
+  if(!d||!Array.isArray(d.colaboradores))throw 0;
+  if(!confirm("Importar este backup e substituir os dados atuais?"))return;
+  const contaAtual=DB.conta;delete d.conta;
+  DB=aplicarExcluidos(Object.assign(vazio(),d));DB.conta=contaAtual;salvar("backup_importar");renderHoje();renderEmpresa();atualizarTopo();
+  aviso("Backup importado.");}catch(e){aviso("Arquivo de backup inválido.",true);}});}
+
+/* ===== Início ===== */
+$("dataDia").value=hojeISO();
+aplicarPapelVinculo();$("papelUsuario").value=DB.papel||"encarregado";
+atualizarTopo();
+renderHoje();
+/* ===== Pedido da Muse pelo link: patrão fala, Muse monta o link, app executa ===== */
+function processarPedidoMuse(){try{
+ let q=new URLSearchParams(location.search);
+ if(q.get("acao"))localStorage.setItem("mp_pedido_muse_vnext",location.search);
+ else{const pend=localStorage.getItem("mp_pedido_muse_vnext");if(pend)q=new URLSearchParams(pend);}
+ const nome=(q.get("nome")||"").trim();
+
+ if(q.get("acao")==="marcacoes"){
+  let c=DB.colaboradores.find(x=>x.nome.toLowerCase()===nome.toLowerCase());
+  history.replaceState(null,"",location.pathname);localStorage.removeItem("mp_pedido_muse_vnext");
+  if(!c){if(DB.colaboradores.length>=limiteColaboradores()){conviteUpgrade();return;}
+   c={id:uid(),nome,cpf:q.get("cpf")||"",endereco:"",telefone:q.get("telefone")||"",pix:q.get("pix")||"",diaria:num(q.get("diaria")||0),funcao:q.get("funcao")||"Colaborador",foto:""};
+   DB.colaboradores.push(c);}
+  let n=0;
+  (q.get("dias")||"").split(";").forEach(par=>{const[data,tipo,extra]=par.split(":");
+   if(!data||!TIPOS[tipo])return;
+   removerLapide("marcacao",c.id+"|"+data);
+   DB.marcacoes[c.id+"|"+data]={tipo,entrada:"07:00",almocoSaida:"11:00",almocoVolta:"13:00",saida:"17:00",
+    marmita:extra==="m"||q.get("marmita")==="1",motivo:(tipo==="inteiro"?"":(q.get("motivo")||"")),atestado:false,justificativa:"",marcadoPor:"Muse",em:new Date().toISOString()};carimbar(DB.marcacoes[c.id+"|"+data]);n++;});
+  salvar("marcacoes_muse:"+c.id);const primeiro=(q.get("dias")||"").split(";")[0].split(":")[0];if(primeiro)semanaAtual=segundaDe(primeiro);abrirTela("colaboradores",document.querySelector('[data-tela="colaboradores"]'));renderHoje();fichaAtual=c.id;renderFicha(c.id);
+  aviso("✅ Muse marcou "+n+" dia(s) de "+nome+".");return;}
+ if(q.get("acao")==="limpar"){
+  history.replaceState(null,"",location.pathname);localStorage.removeItem("mp_pedido_muse_vnext");
+  const nomes=(q.get("nomes")||"").split(";").map(s=>s.trim().toLowerCase()).filter(Boolean);
+  const ids=DB.colaboradores.filter(c=>nomes.includes(c.nome.toLowerCase())).map(c=>c.id);
+  DB.colaboradores.forEach(c=>{if(ids.includes(c.id)){c.arquivado=true;c.arquivadoEm=new Date().toISOString();carimbar(c);}});
+  salvar("arquivar_muse");renderColaboradores();renderHoje();
+  aviso("✅ Muse arquivou "+ids.length+" colaborador(es). Histórico mantido.");return;}
+ if(q.get("acao")!=="colaborador")return;
+ if(!nome)return;
+ history.replaceState(null,"",location.pathname);
+ const existente=DB.colaboradores.find(c=>c.nome.toLowerCase()===nome.toLowerCase());
+ if(existente){["cpf","telefone","pix","funcao","endereco"].forEach(k=>{if(q.get(k))existente[k]=q.get(k);});
+  if(q.get('diaria')&&num(q.get('diaria'))!==num(existente.diaria)){let desde=hojeISO();const ult=ultimoDiaMarcado(existente.id);if(ult&&addDias(ult,1)>desde)desde=addDias(ult,1);if(existente.pagoAte&&addDias(existente.pagoAte,1)>desde)desde=addDias(existente.pagoAte,1);existente.diariaHistorico=(existente.diariaHistorico&&existente.diariaHistorico.length)?existente.diariaHistorico:[{desde:'0001-01-01',valor:num(existente.diaria)}];existente.diariaHistorico.push(Object.assign({desde,valor:num(q.get('diaria'))},autorAtual()));existente.diaria=num(q.get('diaria'));existente.diariaDesde=desde;}
+  salvar("colaborador_muse_editar:"+existente.id);renderColaboradores();renderHoje();
+  fichaAtual=existente.id;renderFicha(existente.id);aviso("✅ Muse atualizou: "+nome+".");return;}
+ if(DB.colaboradores.length>=limiteColaboradores()){conviteUpgrade();return;}
+ const novo={id:uid(),nome,cpf:q.get("cpf")||"",endereco:"",telefone:q.get("telefone")||"",pix:q.get("pix")||"",
+  diaria:num(q.get("diaria")||0),funcao:q.get("funcao")||"Colaborador",foto:""};
+ DB.colaboradores.push(novo);salvar("colaborador_muse:"+novo.id);
+ renderColaboradores();renderHoje();fichaAtual=novo.id;renderFicha(novo.id);
+ aviso("✅ Muse cadastrou: "+nome+" ("+novo.funcao+").");
+}catch(e){}}
+setTimeout(processarPedidoMuse,600);setTimeout(comissaoPuxar,1200);setTimeout(garantirCodigos,800);setTimeout(()=>{if(DB.empresa.pagamentoTurma)periodoResumo=DB.empresa.pagamentoTurma;perguntarPagamentoTurma();},1000);
+setTimeout(()=>{const cp=codigoConviteURL();const s=nuvemSessao();
+ if(cp&&s&&s.token){history.replaceState(null,"",location.pathname);
+  resgatarConvitePatrao(cp).then(()=>{atualizarTopo();renderHoje();renderColaboradores();});}},900);
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
+ const tinhaControle=!!navigator.serviceWorker.controller;let recarregou=false;
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{if(tinhaControle&&!recarregou){recarregou=true;location.reload();}});
+ navigator.serviceWorker.register("sw.js").then(r=>{r.update();setInterval(()=>r.update().catch(()=>{}),60000);}).catch(()=>{});}
+</script>
+
+<script>
+/* ===== Planos / assinantes ===== */
+const PLANOS=[
+ {id:"gratis",nome:"Grátis",preco:0,limite:5,obras:1,desc:["Até 5 colaboradores","1 obra","Marcações e ficha individual","Funciona sem internet"]},
+ {id:"essencial",nome:"Essencial",preco:19.90,limite:15,obras:1,desc:["Até 15 colaboradores","1 obra","Vale e fechamento da semana","Resumo para o patrão","Logo da sua empresa no app, no PDF do recibo e no resumo"]},
+ {id:"profissional",nome:"Profissional",preco:39.90,limite:40,obras:3,destaque:true,desc:["Até 40 colaboradores","Recibos assinados guardados","Relatório patrão/engenheiro","Produção e foto da turma","Logo da sua empresa no app, no PDF do recibo e no resumo"]},
+ {id:"empresa",nome:"Empresa",preco:79.90,limite:Infinity,obras:Infinity,desc:["Colaboradores ilimitados","Várias obras e encarregados","Comissão com ID do colaborador","Tudo do Profissional","Logo da sua empresa no app, no PDF do recibo e no resumo"]}];
+let cicloPlano="mensal";
+function planoAtual(){return PLANOS.find(p=>p.id===(DB.plano&&DB.plano.id))||PLANOS[0];}
+function limiteColaboradores(){return planoAtual().limite;}
+function precoPlano(p){return cicloPlano==="anual"?p.preco*10:p.preco;}
+function renderPlanos(){
+ $("btnMensal").className=cicloPlano==="mensal"?"ouro":"claro";
+ $("btnAnual").className=cicloPlano==="anual"?"ouro":"claro";
+ const atual=planoAtual();
+ $("planoAtualInfo").textContent="Plano atual da empresa: "+atual.nome+
+  (DB.plano.status==="teste"?" (teste liberado)":"")+
+  " · "+DB.colaboradores.length+" colaborador(es)"+
+  (atual.limite===Infinity?"":" de "+atual.limite)+
+  (DB.plano.vencimento?" · vence em "+fmtData(DB.plano.vencimento):"");
+ $("cardsPlanos").innerHTML=PLANOS.map(p=>`
+  <div class="card" style="text-align:center;${p.destaque?"border:2.5px solid var(--dourado);box-shadow:0 6px 22px rgba(217,165,33,.35)":""}">
+   ${p.destaque?'<div class="selo meio" style="margin:0 auto 8px;display:inline-block">⭐ Mais escolhido</div>':""}
+   <h3 style="font-size:20px">${p.nome}</h3>
+   <div style="font-size:30px;font-weight:800;color:var(--azul)">${p.preco===0?"R$ 0":moeda(precoPlano(p))}<span style="font-size:14px;color:var(--muted)">/${cicloPlano==="anual"?"ano":"mês"}</span></div>
+   ${cicloPlano==="anual"&&p.preco?'<div class="muted">paga 10 meses, usa 12</div>':""}
+   <div style="text-align:left;margin:12px 0">${p.desc.map(d=>"✅ "+esc(d)+"<br>").join("")}</div>
+   ${p.id===atual.id?'<button class="claro" style="width:100%" disabled>Plano atual</button>'
+    :!ehPatrao()?'<button class="claro" style="width:100%" disabled>Só o patrão assina plano</button>'
+    :`<button class="${p.destaque?"ouro":""}" style="width:100%" onclick="assinarPlano('${p.id}')">${p.preco===0?"Usar o Grátis":"Assinar via Pix"}</button>`}
+  </div>`).join("");}
+function conviteUpgrade(){const atual=planoAtual();
+ abrirModal(`<div style="text-align:center">
+  <div style="font-size:44px">⭐</div>
+  <h3 style="color:var(--azul)">Sua turma cresceu!</h3>
+  <p>O plano <b>${atual.nome}</b> vai até <b>${atual.limite} colaboradores</b> e você já tem ${DB.colaboradores.length}.
+  Nada foi apagado — para cadastrar mais gente, é só subir de plano.</p>
+  <button class="ouro" style="width:100%" onclick="fecharModal();abrirTela('planos')">Ver planos e subir de plano</button>
+  <button class="claro" style="width:100%;margin-top:8px" onclick="fecharModal()">Agora não</button></div>`);}
+function assinarPlano(id){if(!exigirPatrao("assinar plano"))return;const p=PLANOS.find(x=>x.id===id);
+ if(p.preco===0){DB.plano={id:"gratis",status:"ativo",ciclo:cicloPlano,vencimento:""};
+  salvar("plano:gratis");renderPlanos();atualizarTopo();renderLogoEmpresa();aviso("Plano Grátis ativado.");return;}
+ abrirModal(`<h3 style="color:var(--azul);margin-top:0">⭐ Assinar o plano ${p.nome}</h3>
+ <p style="font-size:26px;font-weight:800;color:var(--azul)">${moeda(precoPlano(p))}<span style="font-size:14px;color:var(--muted)">/${cicloPlano==="anual"?"ano (paga 10, usa 12)":"mês"}</span></p>
+ <p><b>Como funciona:</b></p>
+ <p>1️⃣ Pague via <b>Pix</b> (sem fidelidade, cancele quando quiser).<br>
+ 2️⃣ Envie o comprovante para o suporte do Marca Ponto.<br>
+ 3️⃣ Seu plano é liberado e fica registrado aqui na empresa.</p>
+ <p class="muted">Nesta fase de teste, a confirmação é manual. A cobrança automática entra junto com a nuvem.</p>
+ <button class="ouro" style="width:100%" onclick="ativarPlanoManual('${p.id}')">Já paguei — ativar meu plano</button>
+ <button class="claro" style="width:100%;margin-top:8px" onclick="fecharModal()">Voltar</button>`);}
+function ativarPlanoManual(id){if(!exigirPatrao("ativar plano"))return;const dias=cicloPlano==="anual"?365:30;
+ DB.plano={id,status:"ativo",ciclo:cicloPlano,vencimento:addDias(hojeISO(),dias)};
+ salvar("plano:"+id);fecharModal();renderPlanos();atualizarTopo();renderLogoEmpresa();
+ aviso("Plano "+planoAtual().nome+" ativado até "+fmtData(DB.plano.vencimento)+". Obrigado! ⭐");}
+
+
+
+/* ===== Anúncio na versão grátis (anunciante próprio, igual Minha Chácara) ===== */
+const ANUNCIOS=[
+ {tag:"📣 Anuncie aqui",titulo:"Sua loja na frente de quem toca obra",texto:"Encarregados e patrões abrem o Marca Ponto todo dia. Anuncie material, marmita, transporte e ferramentas aqui.",cor:"#14335f"},
+ {tag:"🧱 Exemplo de anúncio",titulo:"Material de construção com entrega na obra",texto:"Cimento, areia e brita com preço de empreiteiro. Peça pelo WhatsApp e receba na obra.",cor:"#7a4a12"},
+ {tag:"🍱 Exemplo de anúncio",titulo:"Marmita para turma de obra",texto:"Almoço completo entregue no canteiro, preço fechado por semana para sua equipe.",cor:"#1d6b3a"}];
+let anuncioIdx=0;
+function renderAnuncio(){const box=$("anuncioBox");if(!box)return;
+ if(planoPago()){box.style.display="none";return;}
+ const a=ANUNCIOS[anuncioIdx%ANUNCIOS.length];
+ box.style.display="block";
+ box.innerHTML=`<div style="background:${a.cor};color:#fff;border-radius:16px;padding:16px 18px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.18)">
+  <div style="font-size:12px;font-weight:800;letter-spacing:1px;opacity:.85">${a.tag} · versão grátis</div>
+  <div style="font-size:20px;font-weight:800;margin:6px 0">${a.titulo}</div>
+  <div style="font-size:14.5px;line-height:1.45;opacity:.95">${a.texto}</div>
+  <div style="font-size:12.5px;margin-top:8px;opacity:.8">Quem assina um plano pago não vê anúncios.</div></div>`;}
+setInterval(()=>{anuncioIdx++;renderAnuncio();},4000);
+
+/* ===== Convide e ganhe: 10 convites válidos = 30 dias de Essencial =====
+   Regras finais do Jessé: quem RECEBE o código, cria a conta e se registra
+   ganha 1 semana (7 dias) grátis do Essencial; quem CONVIDOU, ao juntar
+   10 convidados registrados, ganha 30 dias grátis do Essencial.
+   Nesta fase local o código, o progresso e o compartilhamento já funcionam;
+   a contagem dos convites entre aparelhos diferentes e a liberação dos
+   30 dias acontecem na nuvem. */
+const CONVITE_META=10,CONVITE_DIAS=30,CONVITE_PLANO="essencial",CONVITE_SEMANA_DIAS=7;
+function garantirConvite(){if(!DB.convite)DB.convite={codigo:"",creditos:[],codigoUsado:"",usadoStatus:""};
+ DB.convite.metaConvites=CONVITE_META;DB.convite.diasPorMeta=CONVITE_DIAS;
+ DB.convite.planoCredito=CONVITE_PLANO;
+ if(typeof DB.convite.convidadosValidos!=="number")DB.convite.convidadosValidos=0;
+ if(DB.convite.semanaGratis===undefined)DB.convite.semanaGratis=null;
+ if(!Array.isArray(DB.convite.creditos))DB.convite.creditos=[];
+ if(!DB.convite.codigo){const letras="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let cod="";
+  for(let i=0;i<6;i++)cod+=letras[Math.floor(Math.random()*letras.length)];
+  DB.convite.codigo="MP-"+cod;salvar("convite_codigo");}
+ return DB.convite;}
+function codigoConvite(){return garantirConvite().codigo;}
+function convitesValidos(){return garantirConvite().convidadosValidos||0;}
+function progressoConvite(){const v=convitesValidos();
+ if(v===0)return 0;const r=v%CONVITE_META;return r===0?CONVITE_META:r;}
+function metasAtingidas(){return Math.floor(convitesValidos()/CONVITE_META);}
+function diasGanhos(){return metasAtingidas()*CONVITE_DIAS;}
+function textoConvite(){const link=(location.origin+location.pathname);
+ return "Oi! Estou usando o *Marca Ponto* para controlar as diárias da minha turma "+
+  "(presença, falta, vale e recibo assinado, direto do celular e sem internet).\n\n"+
+  "Cria sua conta com o meu código de convite: *"+codigoConvite()+"*\n"+
+  "É só colocar o código na tela Criar conta que você ganha *1 semana grátis do plano Essencial* 🎁\n\n"+link;}
+function compartilharConvite(){abrirWhats("",textoConvite());}
+function copiarCodigoConvite(){const cod=codigoConvite();
+ if(navigator.clipboard)navigator.clipboard.writeText(cod)
+  .then(()=>aviso("Código de convite copiado: "+cod));
+ else aviso("Seu código de convite: "+cod);}
+function renderConvite(){const box=$("conviteCard");if(!box)return;
+ const cod=codigoConvite(),validos=convitesValidos(),prog=progressoConvite();
+ box.innerHTML=`<div style="font-size:40px">🎁</div>
+ <h2 style="color:var(--azul)">Convide e ganhe</h2>
+ <p style="font-size:16.5px;line-height:1.55"><b>Convide 10 pessoas e ganhe 30 dias do Essencial grátis.</b></p>
+ <p class="muted">Vale quando a pessoa convidada <b>criar a conta com o seu código e confirmar o e-mail</b> —
+ e ela também ganha: <b>1 semana grátis do plano Essencial</b> só por entrar com o seu código. 🎁
+ Ao completar 10 convites que valeram, os 30 dias do plano Essencial entram para você.</p>
+ <p class="muted">Seu código de convite:</p>
+ <div style="font-size:30px;font-weight:800;letter-spacing:2px;color:var(--azul);
+  background:#fdf3d7;border:2px dashed var(--dourado);border-radius:14px;padding:12px;margin:0 auto 12px;max-width:320px">${esc(cod)}</div>
+ <div class="linha" style="max-width:520px;margin:0 auto">
+  <button class="verde" onclick="compartilharConvite()">📲 Convidar pelo WhatsApp</button>
+  <button class="claro" onclick="copiarCodigoConvite()">📋 Copiar código</button>
+ </div>
+ <p style="font-weight:700;color:var(--azul);margin-top:14px">
+  Progresso: ${prog} de ${CONVITE_META} convites</p>
+ <div style="background:#e9eef7;border-radius:999px;height:14px;max-width:420px;margin:0 auto;overflow:hidden">
+  <div style="background:linear-gradient(90deg,var(--dourado),var(--dourado2));height:100%;width:${prog*10}%"></div></div>
+ <p class="muted" style="margin-top:10px">${validos} convite(s) já valeram ·
+  ${diasGanhos()} dia(s) de Essencial ganhos${metasAtingidas()?" 🎉":""}</p>
+ <p class="muted">A conferência dos convites entre aparelhos diferentes e a liberação dos 30 dias
+ acontecem quando a nuvem ligar; seu código já fica guardado aqui.</p>`;}
+const _renderPlanos=renderPlanos;
+renderPlanos=function(){_renderPlanos();renderConvite();renderAnuncio();};
+
+/* ===== Conta, entrada e confirmação de e-mail (tudo em português) =====
+   Criar conta SEPARADO do aplicativo, como no Minha Chácara: primeiro a tela
+   de entrada, depois o app. Nesta fase local a conta fica neste aparelho,
+   separada dos dados da empresa (chave própria) e a senha nunca é guardada
+   em texto puro: só o hash SHA-256 com salt. Na fase nuvem/Supabase, o
+   login e a confirmação de e-mail viram reais (modelos PT já prontos). */
+const CHAVE_CONTA="marcaPontoContaVNextTesteV1";
+function carregarConta(){try{const c=JSON.parse(localStorage.getItem(CHAVE_CONTA));
+ if(c&&c.email)return c;}catch(e){}return null;}
+function guardarConta(c){try{if(c)localStorage.setItem(CHAVE_CONTA,JSON.stringify(c));
+ else localStorage.removeItem(CHAVE_CONTA);}catch(e){}
+ DB.conta=c?{nome:c.nome||"",email:c.email,confirmado:!!c.confirmado}:{email:"",confirmado:false};
+ salvar();}
+function sessaoAtiva(){const c=carregarConta();return !!(c&&c.confirmado&&c.sessao);}
+function novoSalt(){const a=new Uint8Array(16);
+ if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);
+ else for(let i=0;i<16;i++)a[i]=Math.floor(Math.random()*256);
+ return Array.from(a,b=>b.toString(16).padStart(2,"0")).join("");}
+async function hashSenha(senha,salt){const texto=salt+":"+senha;
+ if(window.crypto&&crypto.subtle&&window.TextEncoder){
+  try{const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(texto));
+   return Array.from(new Uint8Array(buf),b=>b.toString(16).padStart(2,"0")).join("");}catch(e){}}
+ return sha256Hex(texto);}
+/* SHA-256 puro (reserva p/ quando o WebCrypto não estiver disponível, ex.: file://) */
+function sha256Hex(ascii){const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+ let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+ const bytes=[];const utf=unescape(encodeURIComponent(ascii));
+ for(let i=0;i<utf.length;i++)bytes.push(utf.charCodeAt(i));
+ const bits=bytes.length*8;bytes.push(0x80);
+ while(bytes.length%64!==56)bytes.push(0);
+ bytes.push(0,0,0,0,(bits>>>24)&255,(bits>>>16)&255,(bits>>>8)&255,bits&255);
+ const rotr=(x,n)=>(x>>>n)|(x<<(32-n));
+ for(let b=0;b<bytes.length;b+=64){const w=new Array(64);
+  for(let i=0;i<16;i++)w[i]=(bytes[b+i*4]<<24)|(bytes[b+i*4+1]<<16)|(bytes[b+i*4+2]<<8)|bytes[b+i*4+3];
+  for(let i=16;i<64;i++){const s0=rotr(w[i-15],7)^rotr(w[i-15],18)^(w[i-15]>>>3);
+   const s1=rotr(w[i-2],17)^rotr(w[i-2],19)^(w[i-2]>>>10);
+   w[i]=(w[i-16]+s0+w[i-7]+s1)|0;}
+  let[a,bb,c,d,e,f,g,h]=H;
+  for(let i=0;i<64;i++){const S1=rotr(e,6)^rotr(e,11)^rotr(e,25);
+   const ch=(e&f)^(~e&g);const t1=(h+S1+ch+K[i]+w[i])|0;
+   const S0=rotr(a,2)^rotr(a,13)^rotr(a,22);const maj=(a&bb)^(a&c)^(bb&c);
+   const t2=(S0+maj)|0;h=g;g=f;f=e;e=(d+t1)|0;d=c;c=bb;bb=a;a=(t1+t2)|0;}
+  H=[(H[0]+a)|0,(H[1]+bb)|0,(H[2]+c)|0,(H[3]+d)|0,(H[4]+e)|0,(H[5]+f)|0,(H[6]+g)|0,(H[7]+h)|0];}
+ return H.map(x=>(x>>>0).toString(16).padStart(8,"0")).join("");}
+
+/* ----- Telas de entrada ----- */
+function authErro(t){const e=$("authErro");if(e){e.textContent=t;e.style.display=t?"block":"none";}
+ if(t)aviso(t,true);}
+function mostrarAuth(tela){$("authTela").classList.add("aberta");
+ const c=carregarConta();
+ if(tela==="confirmacao"&&c)$("authCard").innerHTML=telaConfirmacaoEmail(c.email);
+ else if(tela==="criar")$("authCard").innerHTML=`
+  <h2>Criar conta</h2>
+  <p class="muted">Crie sua conta para entrar no Marca Ponto.</p>
+  <div class="auth-erro" id="authErro"></div>
+  <form onsubmit="event.preventDefault();criarConta()">
+   <label>Seu nome</label><input id="authNome" autocomplete="name" placeholder="Ex.: Jessé Rodrigues">
+   <label>E-mail</label><input type="email" id="authEmail" autocomplete="email" placeholder="voce@exemplo.com"
+    value="${esc((DB.conta&&DB.conta.email)||"")}">
+   <label>Crie uma senha</label><input type="password" id="authSenha" autocomplete="new-password" placeholder="Pelo menos 6 caracteres">
+   <label>Confirme a senha</label><input type="password" id="authSenha2" autocomplete="new-password" placeholder="Digite a senha de novo">
+   <label>Código de convite (se alguém te convidou)</label><input id="authConvite" autocomplete="off"
+    style="text-transform:uppercase" placeholder="Ex.: MP-ABC123 (opcional)">
+   <p class="muted" style="margin-top:-4px">🎁 Quem entra com código de convite ganha <b>1 semana grátis do plano Essencial</b>.</p>
+   <button class="ouro" type="submit">Criar conta</button>
+  </form>
+  <button class="auth-link" onclick="mostrarAuth('entrar')">Já tenho conta — entrar</button>`;
+ else if(tela==="entrar")$("authCard").innerHTML=`
+  <h2>Entrar</h2>
+  <p class="muted">Que bom te ver de novo${c&&c.nome?", "+esc(c.nome.split(" ")[0]):""}!</p>
+  <div class="auth-erro" id="authErro"></div>
+  <form onsubmit="event.preventDefault();entrarConta()">
+   <label>E-mail</label><input type="email" id="authEmail" autocomplete="email" placeholder="voce@exemplo.com"
+    value="${esc(c?c.email:(DB.conta&&DB.conta.email)||"")}">
+   <label>Senha</label><input type="password" id="authSenha" autocomplete="current-password" placeholder="Sua senha">
+   <button type="submit">Entrar</button>
+  </form>
+  <button class="auth-link" onclick="mostrarAuth('recuperar')">Esqueci minha senha</button>
+  <div class="auth-sep">ainda não tem conta?</div>
+  <button class="ouro" onclick="mostrarAuth('criar')">Criar conta</button>`;
+ else if(tela==="recuperar")$("authCard").innerHTML=`
+  <h2>Recuperar senha</h2>
+  <p class="muted">Escreva o e-mail da sua conta que a gente te manda as instruções para criar uma senha nova.</p>
+  <div class="auth-erro" id="authErro"></div>
+  <div id="authRecuperarOk"></div>
+  <form onsubmit="event.preventDefault();recuperarSenha()">
+   <label>E-mail da conta</label><input type="email" id="authEmail" autocomplete="email" placeholder="voce@exemplo.com"
+    value="${esc(c?c.email:"")}">
+   <button type="submit">Enviar e-mail de recuperação</button>
+  </form>
+  <button class="auth-link" onclick="mostrarAuth('entrar')">Voltar para entrar</button>`;
+ else $("authCard").innerHTML=`
+  <h2>Bem-vindo! 👋</h2>
+  <p class="muted">Controle as diárias da sua turma: presença, falta, atraso,
+  vale, recibo assinado e o resumo pronto para o patrão.</p>
+  <div class="auth-erro" id="authErro"></div>
+  <button onclick="mostrarAuth('entrar')">Entrar</button>
+  <div class="auth-sep">primeira vez aqui?</div>
+  <button class="ouro" onclick="mostrarAuth('criar')">Criar conta</button>
+  <div class="auth-sep">quer no celular?</div>
+  ${botaoBaixarApp()}
+  <p class="muted" style="text-align:center">Instale no celular e use mesmo sem internet.</p>`;
+ window.scrollTo(0,0);}
+function fecharAuth(){$("authTela").classList.remove("aberta");}
+function entrarNoApp(){fecharAuth();
+ const cp=codigoConviteURL();
+ if(cp){history.replaceState(null,"",location.pathname);setTimeout(()=>resgatarConvitePatrao(cp).then(()=>{atualizarTopo();renderHoje();renderColaboradores();}),400);}atualizarTopo();renderHoje();setTimeout(processarPedidoMuse,300);
+ const c=carregarConta();
+ aviso("Bem-vindo ao Marca Ponto"+(c&&c.nome?", "+c.nome.split(" ")[0]:"")+"! ⭐");}
+function emailValido(e){return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);}
+async function criarConta(){const nome=$("authNome").value.trim();
+ const email=$("authEmail").value.trim().toLowerCase();
+ const senha=$("authSenha").value,senha2=$("authSenha2").value;
+ if(nome.length<2)return authErro("Escreva seu nome.");
+ if(!emailValido(email))return authErro("Escreva um e-mail válido, ex.: voce@exemplo.com.");
+ if(senha.length<6)return authErro("A senha precisa de pelo menos 6 caracteres.");
+ if(senha!==senha2)return authErro("As senhas não são iguais. Confira e tente de novo.");
+ const conviteUsado=($("authConvite")?$("authConvite").value:"").trim().toUpperCase();
+ if(conviteUsado&&!/^[A-Z0-9-]{4,20}$/.test(conviteUsado))
+  return authErro("Confira o código de convite ou deixe o campo vazio.");
+ if(conviteUsado&&DB.convite&&DB.convite.codigo&&conviteUsado===DB.convite.codigo)
+  return authErro("Esse é o código de convite deste aparelho. Use o código de quem te convidou.");
+ const existente=carregarConta();
+ if(existente&&existente.confirmado&&existente.email===email)
+  return authErro("Este e-mail já tem conta. Toque em Entrar.");
+ const salt=novoSalt();
+ let nuvemOk=false;
+ try{const d=await nuvemCadastrar(nome,email,senha);nuvemOk=!!d.access_token;}catch(e){}
+ guardarConta({nome,email,salt,hash:await hashSenha(senha,salt),confirmado:nuvemOk,sessao:nuvemOk,
+  conviteUsado:conviteUsado||"",criadaEm:new Date().toISOString()});
+ if(conviteUsado){garantirConvite();DB.convite.codigoUsado=conviteUsado;
+  DB.convite.usadoStatus="aguardando_confirmacao";}
+ salvar("conta_cadastro");
+ if(nuvemOk){entrarNoApp();aviso("Conta criada e ligada na nuvem ✅");return;}
+ mostrarAuth("confirmacao");}
+async function entrarConta(){const email=$("authEmail").value.trim().toLowerCase();
+ const senha=$("authSenha").value;const c=carregarConta();
+ if(!emailValido(email))return authErro("Escreva um e-mail válido, ex.: voce@exemplo.com.");
+ try{await nuvemEntrar(email,senha);
+  guardarConta({nome:(c&&c.nome)||email.split("@")[0],email,salt:(c&&c.salt)||novoSalt(),
+   hash:(c&&c.hash)||await hashSenha(senha,"nuvem"),confirmado:true,sessao:true});
+  entrarNoApp();aviso("Entrou na nuvem ✅ dados sincronizados.");return;}catch(e){const m=String(e&&e.message||e);if(/invalid login credentials/i.test(m))return authErro("E-mail ou senha não conferem na nuvem. Confira a senha da conta criada no site.");if(/email not confirmed/i.test(m))return authErro("E-mail ainda não confirmado. Abra o e-mail de confirmação.");if(!navigator.onLine||/failed to fetch|network/i.test(m))return authErro("Sem internet para entrar na nuvem. Conecte e tente de novo.");window._erroNuvem=m;}
+ if(!c)return authErro("Não consegui entrar na nuvem"+(window._erroNuvem?": "+window._erroNuvem:"")+". Confira e-mail/senha ou crie a conta.");
+ if(c.email!==email||c.hash!==await hashSenha(senha,c.salt))
+  return authErro("E-mail ou senha não conferem. Confira e tente de novo.");
+ if(!c.confirmado){mostrarAuth("confirmacao");return;}
+ c.sessao=true;guardarConta(c);entrarNoApp();}
+async function recuperarSenha(){const email=$("authEmail").value.trim().toLowerCase();
+ if(!emailValido(email))return authErro("Escreva um e-mail válido, ex.: voce@exemplo.com.");
+ authErro("");salvar("conta_recuperar_senha");try{await nuvemAuth("recover",{email});}catch(e){}
+ $("authRecuperarOk").innerHTML=`<div style="text-align:center;padding:6px 0 12px">
+  <div style="font-size:44px">📧</div>
+  <p style="font-size:17px;line-height:1.5"><b>Se houver uma conta com o e-mail ${esc(email)},
+  enviamos as instruções para criar uma senha nova.</b></p>
+  <p class="muted">Abra sua caixa de entrada e toque no link do e-mail.
+  Se não achar, olhe no <b>spam / lixo eletrônico</b>.</p></div>`;
+ aviso("E-mail de recuperação enviado. Olhe também o spam/lixo eletrônico.");}
+function telaConfirmacaoEmail(email){return`<div style="text-align:center;padding:8px 0">
+ <div style="font-size:52px">📧</div>
+ <h2 style="color:var(--azul)">Confirme seu e-mail</h2>
+ <p style="font-size:19px;line-height:1.5"><b>Enviamos um e-mail de confirmação para ${esc(email)}.</b></p>
+ <p style="font-size:17px;line-height:1.5">Abra sua caixa de entrada e toque no link para confirmar sua conta.<br>
+ Se não achar, olhe no <b>spam / lixo eletrônico</b>.</p>
+ <p class="muted">Esta é a etapa de confirmação da conta. Depois de confirmar, é só entrar.</p>
+ <div class="auth-erro" id="authErro"></div>
+ <button class="ouro" style="width:100%;font-size:17px;padding:15px" onclick="reenviarEmail()">Reenviar e-mail</button>
+ <button style="width:100%;font-size:17px;padding:15px;margin-top:10px" onclick="jaConfirmei()">Já confirmei, entrar</button>
+ <button class="auth-link" onclick="trocarEmail()">Usei o e-mail errado</button></div>`;}
+function reenviarEmail(){const c=carregarConta();salvar("conta_reenviar_email");
+ aviso("E-mail de confirmação reenviado para "+(c?c.email:"")+". Olhe também o spam/lixo eletrônico.");}
+function jaConfirmei(){const c=carregarConta();
+ if(c){c.confirmado=true;c.sessao=true;guardarConta(c);}
+ if(DB.convite&&DB.convite.codigoUsado){DB.convite.usadoStatus="conta_confirmada";
+  concederSemanaGratis();}
+ salvar("conta_confirmada");entrarNoApp();
+ if(DB.convite&&DB.convite.semanaGratis&&DB.convite.semanaGratis.inicio===hojeISO())
+  setTimeout(()=>aviso("🎁 Você ganhou 1 semana grátis do plano Essencial!"),600);}
+function trocarEmail(){const c=carregarConta();
+ if(c&&!c.confirmado)guardarConta(null); /* conta ainda não confirmada: começa de novo */
+ mostrarAuth("criar");}
+function concederSemanaGratis(){garantirConvite();
+ if(DB.convite.semanaGratis)return DB.convite.semanaGratis; /* uma vez só */
+ const inicio=hojeISO(),fim=addDias(inicio,CONVITE_SEMANA_DIAS);
+ DB.convite.semanaGratis={plano:CONVITE_PLANO,dias:CONVITE_SEMANA_DIAS,
+  inicio,fim,status:"ativo",codigo:DB.convite.codigoUsado};
+ /* Ativa o Essencial da semana grátis sem rebaixar quem já tem plano melhor
+    (ex.: teste Empresa do Jessé continua). */
+ if(!DB.plano||DB.plano.id==="gratis")
+  DB.plano={id:CONVITE_PLANO,status:"convite",ciclo:"semana",vencimento:fim};
+ salvar("convite_semana_gratis");
+ return DB.convite.semanaGratis;}
+
+
+/* Link de recuperação de senha (e-mail): #access_token=...&type=recovery */
+(function(){const m=location.hash.match(/access_token=([^&]+)/);
+ if(m&&/type=recovery/.test(location.hash)){
+  window._tokenRecuperacao=decodeURIComponent(m[1]);
+  history.replaceState(null,"",location.pathname+location.search);
+  setTimeout(()=>{const ns=prompt("Crie sua senha nova (mínimo 6 letras/números):");
+   if(!ns||ns.length<6){alert("Senha não alterada.");return;}
+   fetch(NUVEM_URL+"/auth/v1/user",{method:"PUT",
+    headers:{"apikey":NUVEM_KEY,"Authorization":"Bearer "+window._tokenRecuperacao,
+     "Content-Type":"application/json"},body:JSON.stringify({password:ns})})
+   .then(r=>{alert(r.ok?"Senha alterada ✅ Agora entre com a senha nova.":
+     "Não consegui alterar. Peça a recuperação de novo.");})
+   .catch(()=>alert("Sem internet. Tente de novo."));},600);}})();
+async function excluirConta(){
+ if(!ehPatrao())return aviso("Só o patrão/dono pode excluir a empresa. Encarregado não exclui conta da empresa.",true);
+ if(!confirm("Excluir sua conta e todos os dados do Marca Ponto? Isso não tem volta."))return;
+ if(!confirm("Tem certeza mesmo? Colaboradores, marcações e recibos serão apagados."))return;
+ const s=nuvemSessao();
+ if(s&&s.token){try{const r=await nuvemFetch(NUVEM_URL+"/rest/v1/rpc/mp_excluir_empresa",
+   {method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({p_empresa:s.uid,p_confirmacao:"EXCLUIR"})});
+   if(!r.ok){const d=await r.json().catch(()=>({}));return aviso("Não excluí: "+(d.message||"erro "+r.status),true);}}
+  catch(e){return aviso("Não excluí: sem resposta do servidor.",true);}}
+ localStorage.removeItem("mp_nuvem_vnext");guardarConta(null);
+ DB=vazio();localStorage.setItem(CHAVE,JSON.stringify(DB));
+ mostrarAuth("boasvindas");aviso("Conta excluída.");}
+function sairConta(){const c=carregarConta();
+ if(c){c.sessao=false;guardarConta(c);}
+ comissaoAberta=false;fecharModal();localStorage.removeItem("mp_nuvem_vnext");localStorage.removeItem("mp_empresa_vnext");
+ mostrarAuth("boasvindas");
+ aviso("Você saiu. Seus dados continuam guardados neste aparelho.");}
+
+/* ----- Baixar / instalar o aplicativo -----
+   No site: se o navegador oferecer instalação (PWA), instala direto;
+   senão, baixa o marca-ponto.apk que fica junto ao site. */
+function botaoBaixarApp(){
+ return `<button class="verde" style="width:100%;font-size:17px;padding:15px"
+  onclick="baixarApp()">⬇️ Baixar o aplicativo</button>`;}
+
+async function atualizarApp(){aviso("Buscando atualização…");
+ try{if("caches" in window){const ks=await caches.keys();
+   await Promise.all(ks.map(k=>caches.delete(k)));}
+  if("serviceWorker" in navigator){const rs=await navigator.serviceWorker.getRegistrations();
+   await Promise.all(rs.map(r=>r.unregister()));}}catch(e){}
+ location.href=location.pathname+"?v="+Date.now();}
+async function baixarApp(){
+ const instalado=window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches;
+ if(location.protocol==="file:"||instalado){
+  aviso("Você já está usando o aplicativo instalado neste celular. ✅");return;}
+ if(window.__instalarPWA){
+  const convite=window.__instalarPWA;window.__instalarPWA=null;
+  convite.prompt();
+  try{const r=await convite.userChoice;
+   aviso(r&&r.outcome==="accepted"
+    ?"Instalando o Marca Ponto no seu celular… ✅"
+    :"Sem problema: você pode usar pelo site ou baixar depois.");}
+  catch(e){aviso("Não deu para instalar agora. Tente de novo pelo botão.");}
+  return;}
+ const a=document.createElement("a");
+ a.href="marca-ponto.apk";a.download="marca-ponto.apk";
+ document.body.appendChild(a);a.click();a.remove();
+ aviso("Baixando o aplicativo… quando terminar, toque no arquivo baixado para instalar.");}
+
+/* ----- Minha conta (dentro do app, tela Empresa) ----- */
+function renderConta(){const box=$("contaBox");if(!box)return;const c=carregarConta();
+ if(c){box.innerHTML=`<p>✅ Conta: <b>${esc(c.nome||"")}</b><br><b>${esc(c.email)}</b>
+   ${c.confirmado?"":"<br><span class='muted'>E-mail ainda não confirmado.</span>"}</p>
+  <p class="muted">Quando a nuvem ligar, suas marcações sincronizam entre o celular do encarregado e o site do patrão.</p>
+  <button class="perigo" style="width:100%" onclick="sairConta()">Sair</button>
+  <p class="muted" style="text-align:center">Sair não apaga nada: empresa, colaboradores e marcações ficam guardados.</p>`;return;}
+ box.innerHTML=`<p class="muted">Você ainda não tem conta neste aparelho.</p>
+  <button class="ouro" style="width:100%" onclick="mostrarAuth('criar')">Criar conta</button>
+  <div style="height:10px"></div>${botaoBaixarApp()}`;}
+function cadastrarConta(){mostrarAuth("criar");} /* compatibilidade */
+const _renderEmpresa=renderEmpresa;
+renderEmpresa=function(){_renderEmpresa();renderConta();};
+
+/* Portão de entrada: sem sessão ativa, primeiro a tela de entrada. */
+if(!sessaoAtiva()){const _c=carregarConta();
+ mostrarAuth(_c&&!_c.confirmado?"confirmacao":"boasvindas");}
+</script>
+</body>
+</html>
